@@ -13327,7 +13327,7 @@ function burnPauseOptions(state, seat) {
   out.push(...skillOptions(state, seat, "stack"));
   return out;
 }
-var charOpen = (g, seat) => g.charRevealed[seat] === true || !isHiddenChar(g, seat);
+var charOpen = (g, seat) => g.charRevealed[seat] === true;
 var charCovered = (g, seat) => !charOpen(g, seat);
 function skillOptions(state, seat, context) {
   const g = state.g;
