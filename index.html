@@ -11193,23 +11193,34 @@ const MSG_CHARS = [
 ];
 const FUNCS = [
     "鎖定", "試探", "調虎離山", "破譯", "燒毀", "識破", "截獲",
-    "轉移", "博弈", "調包", "權衡", "增援", "真偽莫辨",
+    "轉移", "博弈", "調包", "權衡", "增援", "真偽莫辨", "公開文本",
 ];
-// 試探 variants: what each identity must do. Only sender and target see the
-// mapping; everyone else only sees the resulting draw / discard / nothing.
-const PROBE_ACTIONS = [
-    { "潛伏": "draw", "軍情": "discard", "醬油": "none" },
-    { "潛伏": "discard", "軍情": "draw", "醬油": "none" },
-    { "潛伏": "draw", "軍情": "none", "醬油": "discard" },
-    { "潛伏": "discard", "軍情": "none", "醬油": "draw" },
-    { "潛伏": "none", "軍情": "draw", "醬油": "discard" },
-    { "潛伏": "none", "軍情": "discard", "醬油": "draw" },
+// 試探／公開文本共用 6 種款式（2026-12-26 使用者附配比表）：
+// 試探 18 張每款 3 張、公開文本 6 張每款 1 張。欄位順序為
+// 潛伏（紅）／軍情（藍）／醬油（綠）指令；reveal＝亮出底牌
+// （否則棄 1 張手牌）。試探只有出牌者與對方看得到款式，歷程只記
+// 公開動作（抽兩張／棄一張／亮出底牌）；公開文本款式印在卡面、
+// 全員可見。
+const IDENTITIES = ["潛伏", "軍情", "醬油"];
+const PROBE_STYLES = [
+    { "潛伏": "draw", "軍情": "discard", "醬油": "discard" }, // 款式1
+    { "潛伏": "draw", "軍情": "discard", "醬油": "reveal" }, // 款式2
+    { "潛伏": "discard", "軍情": "draw", "醬油": "discard" }, // 款式3
+    { "潛伏": "discard", "軍情": "draw", "醬油": "reveal" }, // 款式4
+    { "潛伏": "discard", "軍情": "discard", "醬油": "draw" }, // 款式5
+    { "潛伏": "reveal", "軍情": "reveal", "醬油": "draw" }, // 款式6
 ];
 const PROBE_ACTION_ZH = {
-    draw: "抽一張牌",
-    discard: "棄掉一張手牌",
-    none: "不抽牌也不棄牌",
+    draw: "抽兩張牌",
+    discard: "棄一張手牌",
+    reveal: "亮出底牌（否則棄一張手牌）",
 };
+const styleActions = (style) => PROBE_STYLES[((style % 6) + 6) % 6];
+const probeActions = (c) => styleActions(c.probe ?? 0);
+// 公開文本款式；舊房間只有 publicIdentity 時對應舊效果（指定抽2、其他棄1）
+const publicActions = (c) => c.publicStyle !== undefined
+    ? styleActions(c.publicStyle)
+    : Object.fromEntries(IDENTITIES.map((id) => [id, id === c.publicIdentity ? "draw" : "discard"]));
 function shuffle(arr) {
     const a = [...arr];
     for (let i = a.length - 1; i > 0; i--) {
@@ -11231,59 +11242,66 @@ function opt(label, type, a = {}, score = 0, hint) {
     return { label, move: { type, args: a }, score, hint };
 }
 const args = (move) => (move.args ?? {});
-// 卡面已印顏色色帶與右上角傳遞方式，文字不再重複寫（2026-12-26 使用者要求）
-const cardLabel = (c) => `【${c.func}】`;
+// 卡面已印顏色色帶與右上角傳遞方式，文字不再重複寫（2026-12-26 使用者要求）；
+// 公開文本的指定身份是卡面公開資訊，歷程與選項一併標明。
+const cardLabel = (c) => c.func === "公開文本" && c.publicStyle !== undefined
+    ? `【公開文本・款式${c.publicStyle + 1}】`
+    : `【${c.func}】`;
 const hasColor = (c, color) => c.colors.includes(color);
-// 牌庫組成固定寫死（2026-12-26 照新版傳遞比例調整）：共 98 張，
-// 功能張數（鎖定／破譯／識破各 10，試探／調虎離山／燒毀／截獲／轉移
-// 各 8，博弈／調包／權衡／增援各 6，真偽莫辨 4）與顏色（紅 34、
-// 藍 34、黑 18、紅黑 6、藍黑 6）不變；傳遞方式照新版 81 張
-// 密電 47／直達 26／文本 8（約 58%／32%／10%）換算為
-// 密電 57／直達 31／文本 10，均勻分布到各功能與各顏色
-// （每種功能都有密電與直達、10 種功能有文本；每種顏色三種傳遞都有）。
-// 每個 token＝顏色＋傳遞（密＝密電、直＝直達、文＝文本），
-// 例如「紅黑密」＝紅黑雙色、密電。開局只洗牌順序，組成每局相同。
+// 牌庫組成固定寫死（2026-12-26 使用者附表格逐列調整）：共 119 張。
+// 每列＝[功能, 傳遞方式, 純藍, 純紅, 純黑, 藍黑, 紅黑]，每種功能
+// 只有一種傳遞方式。合計純藍 28、純紅 28、純黑 39、藍黑 12、
+// 紅黑 12；密電 42、直達 54、文本 23。開局只洗牌順序，組成每局相同。
 const MSG_DECK_SPEC = [
-    ["鎖定", "紅密 紅密 藍密 藍密 紅黑密 藍黑密 紅直 藍直 黑直 黑文"],
-    ["試探", "紅密 紅密 藍密 藍密 黑密 紅直 藍直 黑文"],
-    ["調虎離山", "紅密 藍密 藍密 黑密 紅直 藍直 紅黑直 紅文"],
-    ["破譯", "紅密 紅密 藍密 藍密 黑密 紅黑密 紅直 藍直 黑直 紅文"],
-    ["燒毀", "紅密 藍密 藍密 黑密 藍黑密 紅直 紅直 藍文"],
-    ["識破", "紅密 紅密 藍密 藍密 黑密 紅黑密 紅直 黑直 藍黑直 藍文"],
-    ["截獲", "紅密 紅密 藍密 黑密 紅直 藍直 黑直 藍文"],
-    ["轉移", "紅密 紅密 藍密 黑密 紅黑密 藍直 藍直 紅文"],
-    ["博弈", "紅密 紅密 藍密 藍直 黑直 紅黑文"],
-    ["調包", "紅密 紅密 藍密 黑密 藍直 藍黑直"],
-    ["權衡", "藍密 藍密 黑密 紅直 紅直 藍黑文"],
-    ["增援", "紅密 藍密 黑密 藍黑密 紅直 藍直"],
-    ["真偽莫辨", "紅密 藍密 藍直 黑直"],
+    ["試探", "密電", 5, 5, 4, 2, 2],
+    ["識破", "直達", 5, 5, 4, 0, 0],
+    ["鎖定", "直達", 3, 3, 6, 0, 0],
+    ["轉移", "文本", 3, 3, 3, 0, 0],
+    ["調包", "直達", 2, 2, 3, 1, 1],
+    ["截獲", "密電", 1, 1, 6, 0, 0],
+    ["破譯", "密電", 2, 2, 2, 1, 1],
+    ["權衡", "密電", 2, 2, 2, 1, 1],
+    ["博弈", "直達", 2, 2, 2, 1, 1],
+    ["調虎離山", "文本", 1, 1, 2, 1, 1],
+    ["燒毀", "直達", 1, 1, 2, 1, 1],
+    ["增援", "直達", 1, 1, 1, 1, 1],
+    ["公開文本", "文本", 0, 0, 0, 3, 3],
+    ["真偽莫辨", "文本", 0, 0, 2, 0, 0],
 ];
 function msgDeck() {
-    const deliveryOf = {
-        "密": "密電", "直": "直達", "文": "文本",
-    };
-    const colorsOf = {
-        "紅": ["紅"], "藍": ["藍"], "黑": ["黑"],
-        "紅黑": ["紅", "黑"], "藍黑": ["藍", "黑"],
-    };
-    const cards = [];
-    for (const [func, spec] of MSG_DECK_SPEC) {
-        for (const token of spec.split(" ")) {
-            cards.push({
-                id: cards.length + 1,
-                func,
-                colors: [...(colorsOf[token.slice(0, -1)] ?? ["紅"])],
-                delivery: deliveryOf[token.slice(-1)] ?? "密電",
-            });
-        }
-    }
-    // 試探指示變體每局隨機分配，避免由固定組成（顏色／傳遞）推知指示
-    const probes = shuffle([0, 1, 2, 3, 4, 5, 0, 1]);
+    const colorGroups = [
+        ["藍"], ["紅"], ["黑"], ["藍", "黑"], ["紅", "黑"],
+    ];
+    // 試探款式與顏色的固定對應（照牌庫表顏色順序純藍5、純紅5、
+    // 純黑4、藍黑2、紅黑2 逐張列）：6 款各 3 張、每種顏色內的款式
+    // 互不重複且分散，顏色推不出款式。
+    const probeStyles = [
+        0, 1, 2, 3, 4, // 純藍 5
+        5, 0, 1, 2, 3, // 純紅 5
+        4, 5, 0, 1, // 純黑 4
+        2, 5, // 藍黑 2
+        3, 4, // 紅黑 2
+    ];
+    // 公開文本 6 張每款 1 張（藍黑 3、紅黑 3 固定分配）
+    const publicStyles = [0, 3, 5, 1, 2, 4];
     let probeIdx = 0;
-    for (const card of cards) {
-        if (card.func === "試探") {
-            card.probe = probes[probeIdx++] ?? 0;
-        }
+    let publicIdx = 0;
+    const cards = [];
+    for (const [func, delivery, ...counts] of MSG_DECK_SPEC) {
+        counts.forEach((count, groupIdx) => {
+            for (let i = 0; i < count; i++) {
+                cards.push({
+                    id: cards.length + 1,
+                    func,
+                    colors: [...colorGroups[groupIdx]],
+                    delivery,
+                    ...(func === "試探" ? { probe: probeStyles[probeIdx++] ?? 0 } : {}),
+                    ...(func === "公開文本"
+                        ? { publicStyle: publicStyles[publicIdx++] ?? 0 }
+                        : {}),
+                });
+            }
+        });
     }
     return shuffle(cards);
 }
@@ -11302,12 +11320,17 @@ function msgCharCard(idx) {
     };
 }
 function cardView(c, withProbe = false) {
+    // 試探款式只給出牌者＋對方（withProbe）；公開文本款式印在卡面、
+    // 全員可見，一律附上三陣營指令。
+    const actions = c.func === "公開文本"
+        ? publicActions(c)
+        : withProbe && c.probe !== undefined ? probeActions(c) : null;
     return {
         id: c.id, func: c.func, colors: c.colors, delivery: c.delivery,
-        ...(withProbe && c.probe !== undefined
+        ...(c.publicStyle !== undefined ? { publicStyle: c.publicStyle } : {}),
+        ...(actions
             ? {
-                probe: Object.fromEntries(Object.entries(PROBE_ACTIONS[c.probe])
-                    .map(([id, act]) => [id, PROBE_ACTION_ZH[act]])),
+                probe: Object.fromEntries(Object.entries(actions).map(([id, act]) => [id, PROBE_ACTION_ZH[act]])),
             }
             : {}),
     };
@@ -11359,6 +11382,7 @@ function ensureMsgState(state) {
     g.blackThisTurn ??= {};
     g.triggerGuard ??= {};
     g.notes ??= state.seats.map(() => []);
+    g.publicDiscard ??= null;
 }
 const skillUsedList = (g, seat) => (g.skillUsed[seat] ??= []);
 const hasUsedSkill = (g, seat, name) => skillUsedList(g, seat).includes(name);
@@ -11997,9 +12021,61 @@ function collectCard(state, seat, card, how, source = null, viaTransmit = false)
         (g.blackThisTurn[seat] ??= []).push(card.id);
     }
     log(state, `${nm(state, seat)} ${how}，翻開是${cardLabel(card)}，放在面前。`, "info");
-    if (afterCollect(state, seat, source))
+    // 公開文本：只有作為傳遞情報被成功接收（收下／截獲後收下／轉移
+    // 強制收下／繞回傳出者被迫收下等 msgAccept 路徑）才觸發一次；
+    // 拒收續傳、被調包／偷龍轉鳳換掉都不觸發。照卡面款式指令依
+    // 接收者真實陣營執行：抽兩張牌／棄一張手牌（自己選棄哪張，
+    // 無手牌宣告棄牌不卡死）／亮出底牌（可改棄一張手牌，無手牌
+    // 只能亮出）。陣營在接收當下判定，死亡／勝利先結算：接收者
+    // 已死亡或遊戲已結束就不執行，結果仍寫入歷程（只寫公開動作，
+    // 亮出底牌時才公開身份）。
+    const publicAction = viaTransmit && card.func === "公開文本"
+        ? publicActions(card)[g.identities[seat]]
+        : null;
+    const settlePublicText = () => {
+        // 回傳 true 表示已進入選牌子階段，後續觸發延後到選完再結算
+        if (publicAction === null || publicAction === undefined)
+            return false;
+        if (!g.alive[seat] || state.phase === "finished") {
+            log(state, `${nm(state, seat)} 接收${cardLabel(card)}，但已死亡或遊戲結束，不執行卡面指示。`, "info");
+            return false;
+        }
+        if (publicAction === "draw") {
+            drawCards(state, seat, 2);
+            log(state, `${nm(state, seat)} 接收${cardLabel(card)}，照卡面指示抽兩張牌。`, "info");
+            return false;
+        }
+        const hand = g.hands[seat];
+        if (publicAction === "reveal" && !hand.length) {
+            g.identityRevealed[seat] = true;
+            log(state, `${nm(state, seat)} 接收${cardLabel(card)}，照卡面指示亮出底牌，身份是【${g.identities[seat]}】。`, "info");
+            return false;
+        }
+        if (publicAction === "reveal" && g.identityRevealed[seat]) {
+            log(state, `${nm(state, seat)} 接收${cardLabel(card)}，照卡面指示亮出底牌，身份早已公開是【${g.identities[seat]}】。`, "info");
+            return false;
+        }
+        if (publicAction === "discard" && !hand.length) {
+            log(state, `${nm(state, seat)} 接收${cardLabel(card)}，照卡面指示棄一張手牌，但沒有手牌可棄。`, "info");
+            return false;
+        }
+        g.publicDiscard = { seat, card, source, action: publicAction };
+        g.phase = "publicDiscard";
+        state.acting = seat;
+        log(state, publicAction === "reveal"
+            ? `${nm(state, seat)} 接收${cardLabel(card)}，照卡面指示亮出底牌，或改棄一張手牌。`
+            : `${nm(state, seat)} 接收${cardLabel(card)}，照卡面指示棄一張手牌。`, "info");
         return true;
-    receiveTriggers(state, seat, card, source, viaTransmit);
+    };
+    if (afterCollect(state, seat, source)) {
+        settlePublicText();
+        return true;
+    }
+    if (settlePublicText())
+        return false; // 等接收者選棄牌，msgAccept 不 resume
+    if (state.phase !== "finished" && g.alive[seat]) {
+        receiveTriggers(state, seat, card, source, viaTransmit);
+    }
     return state.phase === "finished";
 }
 // ------------------------------------------------------------ turn flow
@@ -12152,7 +12228,7 @@ function declareFunction(state, seat, card, item, context, silent = false) {
                 continue;
             if (!g.charRevealed[other] && isHiddenChar(g, other))
                 continue;
-            const variant = PROBE_ACTIONS[card.probe ?? 0];
+            const variant = probeActions(card);
             g.notes[other].push(`真相：${nm(state, seat)} 的試探指示為潛伏${PROBE_ACTION_ZH[variant["潛伏"]]}、軍情${PROBE_ACTION_ZH[variant["軍情"]]}、醬油${PROBE_ACTION_ZH[variant["醬油"]]}`);
             log(state, `${nm(state, other)}【真相】先查看了這張試探。`, "info");
         }
@@ -12279,13 +12355,16 @@ function applyFunction(state, item) {
         case "截獲": {
             const t = g.transmit;
             planInPlan(state, t.holder, by);
+            // 記住原本路線的下一站：截獲者拒收時接續原本路線，
+            // 不從截獲者位置重算（避免跳過／重複詢問造成死循環）。
+            t.resumeHolder = t.holder;
             t.holder = by;
             t.causedBy = by;
             t.interceptedBy = by;
             t.forced = false;
             t.peekedBy = -1;
             t.peekDecision = false;
-            log(state, `${nm(state, by)} 截獲情報，情報改傳到他面前。`, "info");
+            log(state, `${nm(state, by)} 截獲情報，情報改傳到他面前；若他拒收，接續原本路線傳給 ${nm(state, t.resumeHolder)}。`, "info");
             return "interrupt";
         }
         case "轉移": {
@@ -12293,6 +12372,10 @@ function applyFunction(state, item) {
             t.holder = item.target;
             t.causedBy = by;
             t.forced = true;
+            // 轉移後目標不得拒收，也不再被截獲／調包重複處理
+            t.transferred = true;
+            t.interceptedBy = -1;
+            t.resumeHolder = null;
             t.peekedBy = -1;
             t.peekDecision = false;
             log(state, `${nm(state, by)} 轉移情報給 ${nm(state, item.target)}，對方不能拒收。`, "info");
@@ -12309,12 +12392,13 @@ function applyFunction(state, item) {
             const t = g.transmit;
             planInPlan(state, t.holder, by);
             t.causedBy = by;
-            g.discard.push(t.card);
+            const replaced = t.card;
+            g.discard.push(replaced);
             t.card = item.card;
             t.public = true;
             t.peekedBy = -1;
             t.peekDecision = false;
-            log(state, `${nm(state, by)} 調包：傳遞中的情報換成${cardLabel(item.card)}，公開傳遞，方式不變，被換掉的牌棄掉。`, "info");
+            log(state, `${nm(state, by)} 調包：傳遞中的情報換成${cardLabel(item.card)}，公開傳遞，方式不變，被換掉的${replaced.func === "公開文本" ? `${cardLabel(replaced)}棄掉，未觸發接收效果` : "牌棄掉"}。`, "info");
             return "interrupt";
         }
         case "權衡": {
@@ -12333,24 +12417,35 @@ function applyFunction(state, item) {
             return "resume";
         }
         case "真偽莫辨": {
+            // 依存活人數從牌庫頂拿相同張數洗混，由出牌者開始逆時針
+            // 每人盲抽一張直接成為面前情報，逐人立即判定死亡／勝利；
+            // 親手殺死歸屬出牌者。中途有人死亡／遊戲結束，剩下的牌棄掉。
             const alive = aliveList(state);
-            const cards = [];
+            const taken = [];
             for (let i = 0; i < alive.length; i++) {
                 const c = drawTop(state);
                 if (c)
-                    cards.push(c);
+                    taken.push(c);
             }
+            const cards = shuffle(taken);
             const order = [];
             let cur = by;
             for (let i = 0; i < alive.length; i++) {
                 order.push(cur);
                 cur = nextAlive(state, cur);
             }
-            g.phase = "truth";
-            g.truth = { cards, order, idx: 0 };
-            state.acting = order[0];
-            log(state, `${nm(state, by)} 使用真偽莫辨：翻開 ${cards.length} 張牌（${cards.map(cardLabel).join("、")}），由 ${nm(state, by)} 開始輪流選一張當情報。`, "info");
-            return "subphase";
+            log(state, `${nm(state, by)} 使用真偽莫辨：從牌庫頂拿 ${cards.length} 張洗混，由 ${nm(state, by)} 開始逆時針每人盲抽一張當情報。`, "info");
+            for (const seat of order) {
+                if (state.phase === "finished" || !cards.length)
+                    break;
+                if (!g.alive[seat])
+                    continue;
+                const card = cards.shift();
+                collectCard(state, seat, card, "在真偽莫辨中盲抽情報", by);
+            }
+            if (cards.length)
+                g.discard.push(...cards);
+            return "resume";
         }
         default:
             return "resume";
@@ -12470,6 +12565,20 @@ function cardValueFor(g, seat, card) {
                 v += 1;
         }
     }
+    // 公開文本接收判定：依款式指令與接收者陣營計入價值
+    // （抽兩張加分；棄一張扣分，無手牌不扣；亮底牌可改棄牌，
+    // 無手牌被迫亮出扣較多，身份已公開不扣）。
+    if (card.func === "公開文本") {
+        const act = publicActions(card)[id];
+        const handLen = g.hands[seat]?.length ?? 0;
+        if (act === "draw")
+            v += 3;
+        else if (act === "discard" && handLen)
+            v -= 1.5;
+        else if (act === "reveal" && !g.identityRevealed?.[seat]) {
+            v -= handLen ? 1.5 : 4;
+        }
+    }
     return v;
 }
 function burnScore(state, seat, target) {
@@ -12579,7 +12688,8 @@ function skillOptions(state, seat, context) {
             || (name === "刀鋒" && open && ult("殺意"))) {
             const skill = name === "黑玫瑰" ? "黑色之吻" : "殺意";
             if (!g.transmitted) {
-                for (const c of hand.filter((x) => hasColor(x, "黑"))) {
+                // 公開文本只能照卡面文本傳遞，不能被技能改成直達面朝下傳出
+                for (const c of hand.filter((x) => hasColor(x, "黑") && x.func !== "公開文本")) {
                     for (const target of others) {
                         add(`發動大絕【${skill}】：把黑手牌${cardLabel(c)}當直達傳給 ${nm(state, target)}${skill === "黑色之吻" ? "，目標視為被鎖定" : ""}`, skill, { cardId: c.id, target }, blackCount(g, target) >= 2 ? 8 : 3);
                     }
@@ -12639,7 +12749,8 @@ function skillOptions(state, seat, context) {
             add("發動大絕【冷血】：本回合任意手牌可當鎖定使用，且不能被識破", "冷血", {}, 2);
         }
         if (name === "致命香水" && open && ult("急中生智")) {
-            for (const c of g.collected[seat]) {
+            // 公開文本不能當功能牌打出，收在面前也不能被急中生智轉作功能
+            for (const c of g.collected[seat].filter((x) => x.func !== "公開文本")) {
                 for (const func of ["鎖定", "試探", "博弈"]) {
                     for (const target of others) {
                         add(`發動大絕【急中生智】：把自己面前的${cardLabel(c)}當【${func}】對 ${nm(state, target)} 打出`, "急中生智", { targetCardId: c.id, func, target }, 2.5);
@@ -12670,8 +12781,11 @@ function skillOptions(state, seat, context) {
     if (context === "interrupt") {
         const t = g.transmit;
         // 峨嵋峰【截上截】覆蓋技：翻開角色，視為使用一張截獲
-        if (name === "峨嵋峰" && covered && seat !== t.sender && seat !== t.holder
-            && !t.encrypted) {
+        // （同截獲限制：只能他人回合、轉移後不可、拒收過不可重複截獲）
+        if (name === "峨嵋峰" && covered && seat !== state.turn
+            && seat !== t.sender && seat !== t.holder
+            && !t.encrypted && !t.transferred
+            && !(t.interceptRefused ?? []).includes(seat)) {
             const known = t.public === true || t.peekedBy === seat;
             const myValue = known ? cardValueFor(g, seat, t.card) : 0;
             add("翻開角色【峨嵋峰】發動截上截，視為截獲（情報改傳到你面前）", "截上截", {}, known ? (myValue > 0 ? 7 : myValue < 0 ? -6 : 1) : 1.6);
@@ -12828,16 +12942,17 @@ function playOptions(state, seat) {
     const canSpend = g.transmitted || hand.length > 1;
     if (canSpend) {
         for (const card of hand) {
+            // 自己回合出牌階段 6 種：鎖定／試探／博弈／權衡／增援／真偽莫辨
+            // （燒毀特殊時機隨時可用；調虎離山只能傳遞過程中使用，不在此）
             if (card.func === "試探" || card.func === "鎖定" || card.func === "博弈") {
-                for (const target of others) {
-                    out.push(opt(`對 ${nm(state, target)} 使用【${card.func}】（${cardLabel(card)}）`, "msgFunc", { cardId: card.id, func: card.func, target }, card.func === "試探" ? 2.2 : card.func === "博弈" ? 1.8 : 1.2));
-                }
-            }
-            else if (card.func === "調虎離山") {
-                for (const target of aliveList(state)) {
-                    if (g.diverted.includes(target))
+                // 試探交給另一位玩家；鎖定／博弈可指定任一存活玩家（含自己）
+                const targets = card.func === "試探" ? others : aliveList(state);
+                for (const target of targets) {
+                    if (card.func === "鎖定" && g.locked.includes(target))
                         continue;
-                    out.push(opt(`對 ${nm(state, target)} 使用【調虎離山】（${cardLabel(card)}）`, "msgFunc", { cardId: card.id, func: card.func, target }, 1.2));
+                    out.push(opt(`對 ${nm(state, target)} 使用【${card.func}】（${cardLabel(card)}）`, "msgFunc", { cardId: card.id, func: card.func, target }, card.func === "試探" ? 2.2
+                        : card.func === "博弈" ? 1.8
+                            : target === seat ? -5 : 1.2));
                 }
             }
             else if (card.func === "燒毀") {
@@ -12848,13 +12963,15 @@ function playOptions(state, seat) {
                 }
             }
             else if (card.func === "增援") {
-                out.push(opt(`使用【增援】抽兩張牌（${cardLabel(card)}）`, "msgFunc", { cardId: card.id, func: card.func }, 2.6));
+                const n = blackCount(g, seat) + 1;
+                out.push(opt(`使用【增援】抽 ${n} 張牌（面前黑情報 ${blackCount(g, seat)} 張＋1）（${cardLabel(card)}）`, "msgFunc", { cardId: card.id, func: card.func }, 2.6));
             }
             else if (card.func === "權衡") {
-                out.push(opt(`使用【權衡】棄所有手牌抽等量（${cardLabel(card)}）`, "msgFunc", { cardId: card.id, func: card.func }, 1.4));
+                const rest = hand.length - 1;
+                out.push(opt(`使用【權衡】棄掉其他 ${rest} 張手牌，再抽 ${rest} 張（${cardLabel(card)}）`, "msgFunc", { cardId: card.id, func: card.func }, rest === 0 ? -5 : 1.4));
             }
             else if (card.func === "真偽莫辨") {
-                out.push(opt(`使用【真偽莫辨】每人面前放一張情報（${cardLabel(card)}）`, "msgFunc", { cardId: card.id, func: card.func }, 2));
+                out.push(opt(`使用【真偽莫辨】依存活人數拿牌洗混，每人盲抽一張當情報（${cardLabel(card)}）`, "msgFunc", { cardId: card.id, func: card.func }, 2));
             }
         }
     }
@@ -12877,9 +12994,10 @@ function playOptions(state, seat) {
     const charName = msgChar(g, seat)?.name;
     if (charOpen(g, seat) && canSpend) {
         for (const card of hand) {
-            const asLock = (charName === "貝雷帽" && hasColor(card, "黑"))
+            // 公開文本只能傳遞，不能被換日／預謀／冷血轉作鎖定打出
+            const asLock = card.func !== "公開文本" && ((charName === "貝雷帽" && hasColor(card, "黑"))
                 || (charName === "職業殺手" && card.delivery === "密電")
-                || flagThisTurn(g, seat, "冷血");
+                || flagThisTurn(g, seat, "冷血"));
             if (!asLock || card.func === "鎖定")
                 continue;
             for (const target of others) {
@@ -12907,31 +13025,41 @@ function interruptOptions(state, seat) {
     const out = [opt("不使用牌", "msgPassWindow", {}, 0)];
     const known = t.public === true || t.peekedBy === seat;
     for (const c of hand) {
-        if (c.func === "截獲" && seat !== t.sender && seat !== t.holder && !t.encrypted) {
+        // 截獲：只能在別人的回合、轉移後不可再截獲、截獲拒收過的人
+        // 不能對同一張傳遞情報重複截獲（避免死循環）
+        if (c.func === "截獲" && seat !== state.turn && seat !== t.sender
+            && seat !== t.holder && !t.encrypted && !t.transferred
+            && !(t.interceptRefused ?? []).includes(seat)) {
             const myValue = known ? cardValueFor(g, seat, t.card) : 0;
-            out.push(opt(`用${cardLabel(c)}截獲（情報改傳到你面前）`, "msgFunc", { cardId: c.id, func: "截獲" }, known ? (myValue > 0 ? 7 : myValue < 0 ? -6 : 1) : 1.6));
+            out.push(opt(`用${cardLabel(c)}截獲（情報改傳到你面前，拒收則接續原本路線）`, "msgFunc", { cardId: c.id, func: "截獲" }, known ? (myValue > 0 ? 7 : myValue < 0 ? -6 : 1) : 1.6));
         }
-        if (c.func === "調包" && !t.encrypted) {
+        // 調包：用這張替換傳遞中的情報，替換牌面朝上、路徑不變；
+        // 轉移後不再被調包重複處理
+        if (c.func === "調包" && !t.encrypted && !t.transferred) {
             const myValue = known ? cardValueFor(g, seat, t.card) : 0;
-            out.push(opt(`用${cardLabel(c)}調包（與牌庫頂的牌交換）`, "msgFunc", { cardId: c.id, func: "調包" }, known ? (myValue < 0 ? 4 : -2) : 0.4));
-        }
-        if (c.func === "鎖定") {
-            for (const target of aliveList(state).filter((i) => i !== seat)) {
-                if (g.locked.includes(target))
-                    continue;
-                out.push(opt(`用${cardLabel(c)}鎖定 ${nm(state, target)}`, "msgFunc", { cardId: c.id, func: "鎖定", target }, target === t.holder ? 1.6 : 0.7));
-            }
+            out.push(opt(`用${cardLabel(c)}調包（替換傳遞中的情報，面朝上公開傳遞，路徑不變）`, "msgFunc", { cardId: c.id, func: "調包" }, known ? (myValue < 0 ? 4 : -2) : 0.4));
         }
         if (c.func === "調虎離山") {
             for (const target of aliveList(state)) {
                 if (g.diverted.includes(target))
                     continue;
-                out.push(opt(`用${cardLabel(c)}對 ${nm(state, target)} 調虎離山`, "msgFunc", { cardId: c.id, func: "調虎離山", target }, target === t.holder ? 1.6 : 0.7));
+                out.push(opt(`用${cardLabel(c)}對 ${nm(state, target)} 調虎離山（情報到他面前必須拒收，鎖定優先）`, "msgFunc", { cardId: c.id, func: "調虎離山", target }, target === t.holder ? 1.6 : 0.7));
             }
         }
     }
-    // 柒佰【敏銳】：可以在他人回合使用鎖定牌（上面已含鎖定牌，
-    // 此處不重複；敏銳讓他在 stack／回合結束視窗也能用）
+    // 鎖定只能自己回合出牌階段使用，傳遞中不能補打；
+    // 例外：柒佰【敏銳】可以在他人回合使用鎖定牌。
+    if (msgChar(g, seat)?.name === "柒佰" && charOpen(g, seat) && seat !== state.turn) {
+        for (const c of hand) {
+            if (c.func !== "鎖定")
+                continue;
+            for (const target of aliveList(state).filter((i) => i !== seat)) {
+                if (g.locked.includes(target))
+                    continue;
+                out.push(opt(`用${cardLabel(c)}鎖定 ${nm(state, target)}（敏銳：他人回合可用）`, "msgFunc", { cardId: c.id, func: "鎖定", target }, target === t.holder ? 1.6 : 0.7));
+            }
+        }
+    }
     out.push(...skillOptions(state, seat, "interrupt"));
     out.push(...burnOptions(state, seat));
     return out;
@@ -13005,12 +13133,15 @@ function holderOptions(state, seat) {
         out.push(opt("收下情報，翻開放面前", "msgAccept", {}, forced ? 10 : acceptScore));
     }
     if (!forced) {
-        out.push(opt(t.delivery === "直達" && seat !== t.sender
-            ? "拒收，退回給傳出者強制收下"
-            : `拒收，傳給下一位 ${nm(state, nextAlive(state, seat))}`, "msgRefuse", {}, diverted ? 10 : known ? (value < 0 ? 6 : value > 0 ? -6 : 0) : 0));
+        out.push(opt(t.interceptedBy === seat && t.resumeHolder !== null && t.resumeHolder !== undefined
+            ? `拒收，接續原本路線傳給 ${nm(state, t.resumeHolder)}`
+            : t.delivery === "直達" && seat !== t.sender
+                ? "拒收，退回給傳出者強制收下"
+                : `拒收，傳給下一位 ${nm(state, nextAlive(state, seat))}`, "msgRefuse", {}, diverted ? 10 : known ? (value < 0 ? 6 : value > 0 ? -6 : 0) : 0));
     }
     const hand = g.hands[seat];
-    if (t.peekedBy !== seat && !t.encrypted) {
+    // 破譯先喊色再偷看：情報已面朝上公開（文本／調包／公開文本）不能破譯
+    if (t.peekedBy !== seat && !t.encrypted && t.public !== true) {
         for (const c of hand) {
             if (c.func !== "破譯")
                 continue;
@@ -13057,27 +13188,57 @@ function msgOptions(state, seat) {
         return holderOptions(state, seat);
     if (g.phase === "probe") {
         const probe = g.probe;
-        const variant = PROBE_ACTIONS[probe.card.probe ?? 0];
-        // 老鬼【城府】：被試探時可以不照身份，任選試探牌上的一個動作
+        const variant = probeActions(probe.card);
+        const hand = g.hands[seat];
+        const revealed = g.identityRevealed[seat] === true;
+        // 亮出底牌（否則棄 1 張）：AI 原則棄牌保身份，無手牌才亮出；
+        // 身份已公開則直接亮出不浪費手牌。
+        const revealOpts = (prefix, extra) => [
+            opt(revealed
+                ? `${prefix}亮出底牌（身份早已公開）`
+                : `${prefix}亮出底牌，公開自己的身份`, "msgProbeAct", { ...extra, probeChoice: "reveal" }, revealed ? 20 : -10),
+            ...hand.map((c) => opt(`${prefix}改棄掉手牌${cardLabel(c)}，不亮底牌`, "msgProbeAct", { ...extra, probeChoice: "discard", cardId: c.id }, 10 - cardValueFor(g, seat, c))),
+        ];
+        // 老鬼【城府】：被試探時可以不照陣營，任選試探牌上的一個動作
         if (msgChar(g, seat)?.name === "老鬼" && charOpen(g, seat)) {
-            const hand = g.hands[seat];
-            return [
-                opt("【城府】任選動作：抽一張牌", "msgProbeAct", { probeChoice: "draw" }, 3),
-                opt("【城府】任選動作：不抽牌也不棄牌", "msgProbeAct", { probeChoice: "none" }, 1),
-                ...hand.map((c) => opt(`【城府】任選動作：棄掉手牌${cardLabel(c)}`, "msgProbeAct", { probeChoice: "discard", cardId: c.id }, -cardValueFor(g, seat, c))),
-            ];
+            const acts = [...new Set(Object.values(variant))];
+            return acts.flatMap((act) => {
+                if (act === "draw") {
+                    return [opt("【城府】任選動作：抽兩張牌", "msgProbeAct", { probeChoice: "draw" }, 5)];
+                }
+                if (act === "reveal")
+                    return revealOpts("【城府】任選動作：", {});
+                return hand.length
+                    ? hand.map((c) => opt(`【城府】任選動作：棄掉手牌${cardLabel(c)}`, "msgProbeAct", { probeChoice: "discard", cardId: c.id }, -cardValueFor(g, seat, c)))
+                    : [opt("【城府】任選動作：棄一張手牌，但你沒有手牌", "msgProbeAct", { probeChoice: "discard" }, 0)];
+            });
         }
         const action = variant[g.identities[seat]];
         if (action === "draw") {
-            return [opt("照試探牌指示：抽一張牌", "msgProbeAct", {}, 0)];
+            return [opt("照試探牌指示：抽兩張牌", "msgProbeAct", {}, 0)];
         }
-        if (action === "none") {
-            return [opt("照試探牌指示：不抽牌也不棄牌", "msgProbeAct", {}, 0)];
-        }
-        const hand = g.hands[seat];
+        if (action === "reveal")
+            return revealOpts("照試探牌指示：", {});
         if (!hand.length)
-            return [opt("照試探牌指示棄牌，但你沒有手牌", "msgProbeAct", {}, 0)];
+            return [opt("照試探牌指示棄一張手牌，但你沒有手牌", "msgProbeAct", {}, 0)];
         return hand.map((c) => opt(`照試探牌指示：棄掉手牌${cardLabel(c)}`, "msgProbeAct", { cardId: c.id }, -cardValueFor(g, seat, c)));
+    }
+    if (g.phase === "publicDiscard") {
+        const hand = g.hands[seat];
+        const pending = g.publicDiscard;
+        if (pending?.action === "reveal") {
+            const revealed = g.identityRevealed[seat] === true;
+            return [
+                opt(revealed
+                    ? "照公開文本指示：亮出底牌（身份早已公開）"
+                    : "照公開文本指示：亮出底牌，公開自己的身份", "msgPublicDiscard", { choice: "reveal" }, revealed ? 20 : -10),
+                ...hand.map((c) => opt(`照公開文本指示：改棄掉手牌${cardLabel(c)}，不亮底牌`, "msgPublicDiscard", { cardId: c.id }, 10 - cardValueFor(g, seat, c))),
+            ];
+        }
+        if (!hand.length) {
+            return [opt("照公開文本指示棄一張手牌，但你沒有手牌", "msgPublicDiscard", {}, 0)];
+        }
+        return hand.map((c) => opt(`照公開文本指示：棄掉手牌${cardLabel(c)}`, "msgPublicDiscard", { cardId: c.id }, -cardValueFor(g, seat, c)));
     }
     if (g.phase === "truth") {
         return g.truth.cards.map((c, idx) => opt(`選${cardLabel(c)}當自己的情報`, "msgTruthPick", { idx }, cardValueFor(g, seat, c)));
@@ -13105,7 +13266,7 @@ function msgStart(state) {
         phase: "pick", transmitted: false, transmit: null,
         stack: [], stackContext: null, window: null,
         locked: [], diverted: [],
-        probe: null, truth: null,
+        probe: null, truth: null, publicDiscard: null,
         notes: state.seats.map(() => []),
         turnCount: 0,
         deaths: [],
@@ -13273,9 +13434,11 @@ function applySkill(state, seat, a) {
                 t.peekedBy = -1;
                 t.peekDecision = false;
                 t.swapped = true;
-                t.public = t.delivery === "文本";
+                // 公開文本面朝上全員可見，即使換入的是密電／直達傳遞也公開；
+                // 被換走的公開文本沒有被成功接收，不觸發效果。
+                t.public = t.delivery === "文本" || swapCard.func === "公開文本";
                 g.deck.push(old);
-                log(state, `${nm(state, seat)}【${skill}】把傳到面前的情報與牌庫中的牌交換。`, "info");
+                log(state, `${nm(state, seat)}【${skill}】把傳到面前的情報與牌庫中的牌交換${swapCard.func === "公開文本" ? `，換入的${cardLabel(swapCard)}面朝上公開` : ""}${old.func === "公開文本" ? `，原${cardLabel(old)}被換走，未觸發接收效果` : ""}。`, "info");
             }
             startWindow(state, "interrupt", seat, true);
             flowHandled = true;
@@ -13548,6 +13711,22 @@ function applySkill(state, seat, a) {
         advanceWindow(state);
     }
 }
+// 峨嵋峰【謀裏謀】：截獲並收到情報後，從棄牌選不同顏色當情報
+function afterInterceptCollect(state, seat, card, intercepted) {
+    const g = state.g;
+    if (state.phase === "finished" || !g.alive[seat] || !intercepted)
+        return;
+    if (msgChar(g, seat)?.name !== "峨嵋峰" || hasUsedSkill(g, seat, "謀裏謀"))
+        return;
+    const discard = g.discard;
+    const idx = discard.findIndex((c) => !c.colors.some((col) => card.colors.includes(col)));
+    if (idx < 0)
+        return;
+    markSkillUsed(g, seat, "謀裏謀");
+    const picked = discard.splice(idx, 1)[0];
+    log(state, `${nm(state, seat)} 發動大絕【謀裏謀】，從棄牌堆選一張不同顏色的牌當自己的情報。`, "info");
+    collectCard(state, seat, picked, "【謀裏謀】選的情報", seat);
+}
 function msgApply(state, seat, move) {
     ensureMsgState(state);
     msgApplyInner(state, seat, move);
@@ -13654,19 +13833,44 @@ function msgApplyInner(state, seat, move) {
             const intercepted = t.interceptedBy === seat;
             g.transmit = null;
             collectCard(state, seat, card, "收下情報", causedBy, true);
-            // 峨嵋峰【謀裏謀】：截獲並收到情報後，從棄牌選不同顏色當情報
-            if (state.phase !== "finished" && intercepted
-                && msgChar(g, seat)?.name === "峨嵋峰"
-                && !hasUsedSkill(g, seat, "謀裏謀")) {
-                const discard = g.discard;
-                const idx = discard.findIndex((c) => !c.colors.some((col) => card.colors.includes(col)));
+            // 公開文本棄牌子階段：等接收者選完棄牌再結算後續觸發
+            if (g.publicDiscard) {
+                g.publicDiscard.intercepted = intercepted;
+                return;
+            }
+            afterInterceptCollect(state, seat, card, intercepted);
+            resumePlay(state);
+            return;
+        }
+        case "msgPublicDiscard": {
+            const pending = g.publicDiscard;
+            const card = pending.card;
+            const intercepted = pending.intercepted === true;
+            const source = pending.source ?? null;
+            g.publicDiscard = null;
+            if (a.choice === "reveal") {
+                const already = g.identityRevealed[seat] === true;
+                g.identityRevealed[seat] = true;
+                log(state, already
+                    ? `${nm(state, seat)} 照公開文本指示亮出底牌，身份早已公開是【${g.identities[seat]}】。`
+                    : `${nm(state, seat)} 照公開文本指示亮出底牌，身份是【${g.identities[seat]}】。`, "info");
+            }
+            else if (a.cardId !== undefined) {
+                const hand = g.hands[seat];
+                const idx = hand.findIndex((c) => c.id === Number(a.cardId));
                 if (idx >= 0) {
-                    markSkillUsed(g, seat, "謀裏謀");
-                    const picked = discard.splice(idx, 1)[0];
-                    log(state, `${nm(state, seat)} 發動大絕【謀裏謀】，從棄牌堆選一張不同顏色的牌當自己的情報。`, "info");
-                    collectCard(state, seat, picked, "【謀裏謀】選的情報", seat);
+                    const discarded = hand.splice(idx, 1)[0];
+                    g.discard.push(discarded);
+                    log(state, `${nm(state, seat)} 照公開文本指示棄掉一張手牌${cardLabel(discarded)}。`, "info");
                 }
             }
+            else {
+                log(state, `${nm(state, seat)} 照公開文本指示棄一張手牌，但沒有手牌可棄。`, "info");
+            }
+            if (state.phase !== "finished" && g.alive[seat]) {
+                receiveTriggers(state, seat, card, source, true);
+            }
+            afterInterceptCollect(state, seat, card, intercepted);
             resumePlay(state);
             return;
         }
@@ -13674,7 +13878,22 @@ function msgApplyInner(state, seat, move) {
             const t = g.transmit;
             t.peekedBy = -1;
             t.peekDecision = false;
-            if (t.delivery === "直達" && seat !== t.sender) {
+            if (t.interceptedBy === seat && t.resumeHolder !== null && t.resumeHolder !== undefined) {
+                // 截獲者拒收：接續原本路線（原本要傳到的那位），
+                // 且不能對同一張情報重複截獲
+                t.interceptRefused = [...(t.interceptRefused ?? []), seat];
+                let resume = t.resumeHolder;
+                if (!g.alive[resume])
+                    resume = nextAlive(state, resume);
+                t.holder = resume;
+                t.forced = resume === t.sender;
+                t.interceptedBy = -1;
+                t.resumeHolder = null;
+                log(state, t.forced
+                    ? `${nm(state, seat)} 截獲後拒收，情報接續原本路線回到傳出者 ${nm(state, resume)} 面前，強制收下。`
+                    : `${nm(state, seat)} 截獲後拒收，情報接續原本路線傳給 ${nm(state, resume)}。`, "info");
+            }
+            else if (t.delivery === "直達" && seat !== t.sender) {
                 t.holder = t.sender;
                 t.forced = true;
                 log(state, `${nm(state, seat)} 拒收直達情報，退回給 ${nm(state, t.sender)} 強制收下。`, "info");
@@ -13698,12 +13917,19 @@ function msgApplyInner(state, seat, move) {
         }
         case "msgProbeAct": {
             const probe = g.probe;
-            const variant = PROBE_ACTIONS[probe.card.probe ?? 0];
+            const variant = probeActions(probe.card);
             const action = a.probeChoice
                 ?? variant[g.identities[seat]];
             if (action === "draw") {
-                drawCards(state, seat, 1);
-                log(state, `${nm(state, seat)} 照試探牌指示抽一張牌，試探牌移除遊戲。`, "info");
+                drawCards(state, seat, 2);
+                log(state, `${nm(state, seat)} 照試探牌指示抽兩張牌，試探牌移除遊戲。`, "info");
+            }
+            else if (action === "reveal") {
+                const already = g.identityRevealed[seat] === true;
+                g.identityRevealed[seat] = true;
+                log(state, already
+                    ? `${nm(state, seat)} 照試探牌指示亮出底牌，身份早已公開是【${g.identities[seat]}】，試探牌移除遊戲。`
+                    : `${nm(state, seat)} 照試探牌指示亮出底牌，身份是【${g.identities[seat]}】，試探牌移除遊戲。`, "info");
             }
             else if (action === "discard" && a.cardId !== undefined) {
                 const hand = g.hands[seat];
@@ -13713,9 +13939,9 @@ function msgApplyInner(state, seat, move) {
                 log(state, `${nm(state, seat)} 照試探牌指示棄掉一張手牌，試探牌移除遊戲。`, "info");
             }
             else {
-                log(state, `${nm(state, seat)} 照試探牌指示不抽牌也不棄牌，試探牌移除遊戲。`, "info");
+                log(state, `${nm(state, seat)} 照試探牌指示棄一張手牌，但沒有手牌可棄，試探牌移除遊戲。`, "info");
             }
-            g.notes[probe.sender].push(`試探 ${nm(state, seat)} 的結果：${PROBE_ACTION_ZH[action]}`);
+            g.notes[probe.sender].push(`試探 ${nm(state, seat)} 的結果：${action === "reveal" ? "亮出底牌" : PROBE_ACTION_ZH[action]}`);
             const probeSender = probe.sender;
             g.probe = null;
             // 戴笠【咄咄逼人】／六姐【嚴刑】：因我的試探抽／棄牌時觸發
@@ -13839,7 +14065,7 @@ function msgView(state, mine) {
                 p.priv += ` 你看過傳遞中的情報：${cardLabel(peeked)}，顏色${peeked.colors.join("")}。`;
             }
             if (g.probe && (g.probe.sender === i || g.probe.target === i)) {
-                const variant = PROBE_ACTIONS[g.probe.card.probe ?? 0];
+                const variant = probeActions(g.probe.card);
                 p.priv += ` 試探牌指示：潛伏${PROBE_ACTION_ZH[variant["潛伏"]]}、軍情${PROBE_ACTION_ZH[variant["軍情"]]}、醬油${PROBE_ACTION_ZH[variant["醬油"]]}。`;
             }
         }
@@ -13858,20 +14084,28 @@ function msgView(state, mine) {
                     ? `回合結束前：等 ${nm(state, acting)} 決定要不要燒毀`
                     : g.phase === "probe"
                         ? `${nm(state, g.probe.target)} 照試探牌指示行動`
-                        : g.phase === "truth"
-                            ? `真偽莫辨：輪到 ${nm(state, acting)} 選一張情報`
-                            : g.phase === "transmit"
-                                ? `情報到 ${nm(state, t?.holder ?? acting)} 面前，決定收不收`
-                                : `輪到 ${nm(state, state.turn)} 的回合${g.transmitted ? "（已傳情報，可出功能牌或結束回合）" : "（出牌與傳情報無先後，必須恰好傳 1 張）"}`;
+                        : g.phase === "publicDiscard"
+                            ? g.publicDiscard?.action === "reveal"
+                                ? `${nm(state, acting)} 照公開文本指示亮出底牌，或改棄一張手牌`
+                                : `${nm(state, acting)} 照公開文本指示棄一張手牌`
+                            : g.phase === "truth"
+                                ? `真偽莫辨：輪到 ${nm(state, acting)} 選一張情報`
+                                : g.phase === "transmit"
+                                    ? `情報到 ${nm(state, t?.holder ?? acting)} 面前，決定收不收`
+                                    : `輪到 ${nm(state, state.turn)} 的回合${g.transmitted ? "（已傳情報，可出功能牌或結束回合）" : "（出牌與傳情報無先後，必須恰好傳 1 張）"}`;
     const myPrompt = !mine.includes(acting) || finished ? null
         : windowKind === "stack" ? "輪到你回應：點兩下手牌打出功能，或按「不使用牌」"
             : windowKind === "interrupt" ? "輪到你：點兩下手牌打出功能，或按「不使用牌」"
                 : windowKind === "end" ? "回合結束前：點兩下【燒毀】使用，或按「不使用牌」"
-                    : g.phase === "probe" ? "看試探牌指示，照你的身份執行（只有你和出牌的人知道指示）"
-                        : g.phase === "truth" ? "點一張翻開的牌，選它當自己的情報"
-                            : g.phase === "transmit" ? "情報在你面前：收下、拒收，或點兩下手牌用功能"
-                                : g.transmitted ? "已傳情報：點兩下手牌出功能，或結束回合"
-                                    : "點牌看它的動作；點兩下打出功能；按「傳遞情報」亮起後再點牌傳出（恰好 1 張）";
+                    : g.phase === "probe" ? "看試探牌指示，照你的陣營執行（只有你和出牌的人知道指示）"
+                        : g.phase === "publicDiscard"
+                            ? g.publicDiscard?.action === "reveal"
+                                ? "照公開文本指示：按「亮出底牌」，或點兩下手牌改棄一張"
+                                : "照公開文本指示：點兩下手牌棄掉一張"
+                            : g.phase === "truth" ? "點一張翻開的牌，選它當自己的情報"
+                                : g.phase === "transmit" ? "情報在你面前：收下、拒收，或點兩下手牌用功能"
+                                    : g.transmitted ? "已傳情報：點兩下手牌出功能，或結束回合"
+                                        : "點牌看它的動作；點兩下打出功能；按「傳遞情報」亮起後再點牌傳出（恰好 1 張）";
     return {
         prompt,
         myPrompt,
@@ -13925,6 +14159,13 @@ function msgView(state, mine) {
                     cards: g.truth.cards.map((c) => cardView(c)),
                     order: g.truth.order,
                     idx: g.truth.idx,
+                }
+                : null,
+            publicDiscard: g.publicDiscard
+                ? {
+                    seat: g.publicDiscard.seat,
+                    action: g.publicDiscard.action ?? "discard",
+                    card: cardView(g.publicDiscard.card),
                 }
                 : null,
             players: state.seats.map((_, i) => ({
@@ -15786,7 +16027,7 @@ function $G({ t: e, color: t }) { let n = { fill: "none", stroke: t, strokeWidth
 var c7 = ["", "A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K"];
 function d7({ card: e, selected: t, onClick: n }) { let a = e.red ? "#c0394b" : "#2a2620", r = b(et, { children: [b("span", { className: "absolute top-1 left-1.5 text-center leading-none font-black", style: { color: a }, children: [d("span", { className: "block text-[13px]", children: c7[e.rank] ?? e.rank }), d("span", { className: "block text-[13px]", children: e.suit })] }), d("span", { className: "absolute top-1 right-1.5 rounded px-1 py-px text-[9px] font-black text-white", style: { background: ["sha", "shan", "tao"].includes(e.t) ? "#c0394b" : ["liannu", "qinglong", "plusHorse", "minusHorse", "bagua"].includes(e.t) ? "#8a6a1f" : "#2f6fd0" }, children: ["sha", "shan", "tao"].includes(e.t) ? "基本" : ["liannu", "qinglong", "plusHorse", "minusHorse", "bagua"].includes(e.t) ? "裝備" : "錦囊" }), d("span", { className: "mx-auto mt-5 block h-12 w-12", children: d($G, { t: e.t, color: a }) }), d("span", { className: "mt-0.5 block text-center text-[15px] leading-tight font-black", style: { color: a }, children: e.zh }), d("span", { className: "block px-1.5 pb-1.5 text-center text-[9px] leading-tight font-bold text-[#6a5a3a]", children: BG[e.t] ?? "" })] }), i = `relative block w-[76px] flex-none overflow-hidden rounded-lg bg-[#fff8e2] text-left shadow ${t ? "ring-[3px] ring-[var(--brass)] -translate-y-1.5" : "ring-1 ring-[#b8a888]"}`; if (n)
     return d("button", { type: "button", onClick: n, "aria-pressed": t, "aria-label": `${e.suit}${c7[e.rank]}【${e.zh}】`, className: i, children: r }); return d("span", { className: i, "aria-label": `【${e.zh}】`, children: r }); }
-var w0 = { "紅": "#b3273a", "藍": "#2456a6", "黑": "#2a2622" }, jG = { "鎖定": { desc: "指定一位玩家，本回合情報傳到他面前不能拒收", timing: "只能在自己的回合使用" }, "試探": { desc: "面朝下交給一位玩家，他照身份執行牌上指示，執行完移除遊戲", timing: "自己的出牌階段" }, "調虎離山": { desc: "指定一位玩家，本次傳遞情報到他面前不能收（鎖定優先）", timing: "情報傳遞時使用" }, "破譯": { desc: "先宣告一種顏色再看情報，猜對可公開並抽一張牌", timing: "情報傳到自己面前時" }, "燒毀": { desc: "棄掉一位玩家面前的一張黑情報", timing: "任何時候（集滿三黑死亡瞬間除外）" }, "識破": { desc: "抵銷別人打出的一張功能牌，識破也能被識破", timing: "別人使用功能牌時回應" }, "截獲": { desc: "把傳遞中的情報改傳到自己面前", timing: "別人的傳遞階段" }, "轉移": { desc: "把傳到面前的情報改傳給另一位玩家，對方不能拒收", timing: "情報傳到自己面前時" }, "博弈": { desc: "指定一位玩家，牌庫頂一張公開放他面前當情報", timing: "自己的出牌階段" }, "調包": { desc: "與傳遞中的情報交換並公開展示，方式不變，被換掉的牌棄掉", timing: "情報傳遞階段" }, "權衡": { desc: "棄掉所有手牌，抽取相同數量的牌", timing: "自己的出牌階段" }, "增援": { desc: "抽自己面前黑情報數量＋1 的牌", timing: "自己的出牌階段" }, "真偽莫辨": { desc: "翻開等同存活人數的牌，由出牌者開始輪流選一張當情報", timing: "自己的出牌階段" } };
+var w0 = { "紅": "#b3273a", "藍": "#2456a6", "黑": "#2a2622" }, jG = { "鎖定": { desc: "挑選一位玩家，本回合情報傳到他面前不能拒收（共 12 張）", timing: "自己回合出牌階段" }, "試探": { desc: "面朝下交給一位玩家，只有出牌者與對方看內容；他照真實陣營執行牌上指令（抽兩張／棄一張／亮出底牌否則棄一張），用完移出遊戲（共 18 張，6 款式各 3 張）", timing: "自己回合出牌階段" }, "博弈": { desc: "挑選一位玩家，牌庫頂一張翻開放他面前當情報，立即判定死亡／勝利（共 8 張）", timing: "自己回合出牌階段" }, "權衡": { desc: "把自己所有手牌丟進棄牌堆，再抽回一樣數量（共 8 張）", timing: "自己回合出牌階段" }, "增援": { desc: "抽自己面前黑情報數量＋1 的牌，雙色含黑也算（共 5 張）", timing: "自己回合出牌階段" }, "真偽莫辨": { desc: "依存活人數從牌庫頂拿相同張數洗混，從自己開始逆時針每人盲抽一張直接成為面前情報（共 2 張）", timing: "自己回合出牌階段" }, "截獲": { desc: "把傳遞中的情報改送到自己面前；自己拒收則接續原本路線傳遞（共 8 張）", timing: "情報傳遞中、只能別人的回合" }, "調包": { desc: "用這張替換傳遞中的情報，原牌進棄牌堆，替換牌面朝上公開傳遞、路徑不變（共 9 張）", timing: "情報傳遞中" }, "轉移": { desc: "情報剛傳到你面前時改傳給另一位玩家，對方不得拒收（共 9 張）", timing: "情報傳到自己面前時" }, "調虎離山": { desc: "挑選一位玩家，這回合情報傳到他面前必須拒收；同時被鎖定以鎖定優先（共 6 張）", timing: "情報傳遞中" }, "破譯": { desc: "先喊一種顏色再偷看情報，猜中（雙色中一色即算）可公開並抽一張，之後再決定收不收（共 8 張）", timing: "情報傳到自己面前時" }, "識破": { desc: "讓別人打出的一張功能牌完全失效進棄牌堆，識破也能抵銷識破（共 14 張）", timing: "任何玩家打出功能牌時" }, "燒毀": { desc: "棄掉任一位玩家面前已收下的一張黑情報，雙色含黑也算；集滿三黑即死時來不及用（共 6 張）", timing: "隨時可用（詢問時機）" }, "公開文本": { desc: "只能當情報傳遞、不能當功能牌打出；收下者照真實陣營執行卡面指令（共 6 張，6 款式各 1 張）", timing: "自己傳情報階段，強制文本面朝上傳出" } };
 function IG({ func: e }) { let a = (() => { switch (e) {
     case "鎖定": return b("g", { children: [d("circle", { cx: "50", cy: "42", r: "24", fill: "none", stroke: "#d9b64a", strokeWidth: "3" }), d("circle", { cx: "50", cy: "42", r: "13", fill: "none", stroke: "#d9b64a", strokeWidth: "2" }), d("line", { x1: "50", y1: "8", x2: "50", y2: "26", stroke: "#d9b64a", strokeWidth: "3" }), d("line", { x1: "50", y1: "58", x2: "50", y2: "76", stroke: "#d9b64a", strokeWidth: "3" }), d("line", { x1: "16", y1: "42", x2: "34", y2: "42", stroke: "#d9b64a", strokeWidth: "3" }), d("line", { x1: "66", y1: "42", x2: "84", y2: "42", stroke: "#d9b64a", strokeWidth: "3" }), d("circle", { cx: "50", cy: "42", r: "4", fill: "#c0394b" })] });
     case "試探": return b("g", { children: [d("rect", { x: "18", y: "26", width: "64", height: "42", rx: "4", fill: "#f4ecd8" }), d("path", { d: "M18 30 L50 54 L82 30", fill: "none", stroke: "#8a6a1f", strokeWidth: "4" }), d("circle", { cx: "50", cy: "56", r: "10", fill: "#c0394b" }), d("text", { x: "50", y: "61", textAnchor: "middle", fontSize: "12", fontWeight: "900", fill: "#f4ecd8", children: "?" })] });
@@ -15801,9 +16042,10 @@ function IG({ func: e }) { let a = (() => { switch (e) {
     case "權衡": return b("g", { stroke: "#d9b64a", strokeWidth: "4", strokeLinecap: "round", children: [d("line", { x1: "50", y1: "14", x2: "50", y2: "74" }), d("line", { x1: "18", y1: "26", x2: "82", y2: "26" }), d("line", { x1: "18", y1: "26", x2: "8", y2: "48" }), d("line", { x1: "18", y1: "26", x2: "28", y2: "48" }), d("line", { x1: "82", y1: "26", x2: "72", y2: "48" }), d("line", { x1: "82", y1: "26", x2: "92", y2: "48" }), d("path", { d: "M4 48 Q18 60 32 48Z", fill: "#d9b64a" }), d("path", { d: "M68 48 Q82 60 96 48Z", fill: "#d9b64a" }), d("line", { x1: "34", y1: "80", x2: "66", y2: "80" })] });
     case "增援": return b("g", { children: [[30, 50, 70].map((r, i) => b("g", { children: [d("circle", { cx: r, cy: 34 + (i === 1 ? -6 : 0), r: "9", fill: "#e8b48a" }), d("path", { d: `M${r - 11} 84 L${r - 7} ${48 + (i === 1 ? -6 : 0)} Q${r} ${42 + (i === 1 ? -6 : 0)} ${r + 7} ${48 + (i === 1 ? -6 : 0)} L${r + 11} 84Z`, fill: i === 1 ? "#3a4a3a" : "#2f3a4a" }), d("rect", { x: r - 9, y: 26 + (i === 1 ? -6 : 0), width: "18", height: "6", rx: "2", fill: "#22223a" })] }, r)), d("polygon", { points: "50,4 54,14 64,14 56,20 59,30 50,24 41,30 44,20 36,14 46,14", fill: "#d9b64a" })] });
     case "真偽莫辨": return b("g", { children: [d("rect", { x: "14", y: "24", width: "34", height: "50", rx: "4", fill: "#b3273a", transform: "rotate(-12 31 49)" }), d("rect", { x: "52", y: "24", width: "34", height: "50", rx: "4", fill: "#2456a6", transform: "rotate(12 69 49)" }), d("rect", { x: "33", y: "18", width: "34", height: "52", rx: "4", fill: "#2a2622", stroke: "#d9b64a", strokeWidth: "2" }), d("text", { x: "50", y: "52", textAnchor: "middle", fontSize: "22", fontWeight: "900", fill: "#f4ecd8", children: "?" })] });
+    case "公開文本": return b("g", { children: [d("rect", { x: "22", y: "12", width: "56", height: "68", rx: "4", fill: "#f4ecd8" }), d("path", { d: "M22 16 L50 34 L78 16", fill: "none", stroke: "#8a6a1f", strokeWidth: "4" }), b("g", { stroke: "#8a6a1f", strokeWidth: "3", strokeLinecap: "round", children: [d("line", { x1: "32", y1: "46", x2: "68", y2: "46" }), d("line", { x1: "32", y1: "56", x2: "60", y2: "56" })] }), d("circle", { cx: "66", cy: "68", r: "11", fill: "#c0394b" }), d("text", { x: "66", y: "73", textAnchor: "middle", fontSize: "11", fontWeight: "900", fill: "#f4ecd8", children: "公" })] });
     default: return b("g", { children: [d("rect", { x: "18", y: "26", width: "64", height: "42", rx: "4", fill: "#f4ecd8" }), d("path", { d: "M18 30 L50 54 L82 30", fill: "none", stroke: "#8a6a1f", strokeWidth: "4" })] });
 } })(); return b("svg", { viewBox: "0 0 100 92", className: "block h-full w-full", "aria-hidden": !0, children: [d("rect", { width: "100", height: "92", fill: "#241d14" }), d("circle", { cx: "84", cy: "14", r: "9", fill: "#f0d47c", opacity: "0.85" }), b("g", { fill: "#171208", children: [d("rect", { x: "0", y: "58", width: "16", height: "34" }), d("rect", { x: "14", y: "48", width: "13", height: "44" }), d("rect", { x: "74", y: "52", width: "12", height: "40" }), d("rect", { x: "86", y: "62", width: "14", height: "30" })] }), b("g", { fill: "#f0d47c", opacity: "0.8", children: [d("rect", { x: "4", y: "64", width: "3", height: "4" }), d("rect", { x: "18", y: "56", width: "3", height: "4" }), d("rect", { x: "78", y: "60", width: "3", height: "4" }), d("rect", { x: "90", y: "68", width: "3", height: "4" })] }), a] }); }
-function Kl({ card: e, selected: t, onClick: n, small: a }) { let r = jG[e.func] ?? { desc: "", timing: "" }, i = e.colors.length > 1 ? `linear-gradient(90deg, ${w0[e.colors[0]]} 50%, ${w0[e.colors[1]]} 50%)` : w0[e.colors[0]] ?? "#2a2622", o = `${e.colors.join("")}情報`, s = b(et, { children: [b("span", { className: "relative block overflow-hidden", style: { height: a ? 52 : 76 }, children: [d(IG, { func: e.func }), d("span", { className: "absolute top-1.5 -right-4 rotate-45 bg-[#c0394b] px-4 py-px text-[9px] font-black tracking-widest text-white shadow", "aria-hidden": !0, children: e.delivery }), d("span", { className: `absolute bottom-0.5 left-1.5 font-black text-white ${a ? "text-[13px]" : "text-[17px]"}`, style: { textShadow: "0 1px 3px #000, 0 0 6px rgba(0,0,0,0.8)" }, children: e.func })] }), b("span", { className: "block px-1.5 py-1 text-left text-white", style: { background: i }, children: [a && d("span", { className: "block h-[3px]", "aria-hidden": !0 }), !a && b(et, { children: [d("span", { className: "mt-0.5 block text-[9px] leading-snug font-bold", children: r.desc }), d("span", { className: "mt-0.5 block text-[8px] leading-tight font-black text-white/85", children: r.timing }), e.probe && b("span", { className: "mt-0.5 block rounded bg-black/35 px-1 py-0.5 text-[8px] leading-tight font-bold", children: ["潛伏：", e.probe["潛伏"], "／軍情：", e.probe["軍情"], "／醬油：", e.probe["醬油"]] })] })] })] }), l = `relative block ${a ? "w-[64px]" : "w-[96px]"} flex-none overflow-hidden rounded-lg bg-[#14100c] text-left shadow ${t ? "ring-[3px] ring-[var(--brass)] -translate-y-1.5" : "ring-1 ring-black"}`, p = `${e.func}，${o}，${e.delivery}。${r.desc}。${r.timing}`; if (n)
+function Kl({ card: e, selected: t, onClick: n, small: a }) { let r0 = jG[e.func] ?? { desc: "", timing: "" }, r = e.func === "公開文本" && e.probe ? { desc: `款式${(e.publicStyle ?? 0) + 1}：${["潛伏", "軍情", "醬油"].map((id) => `${id}${e.probe?.[id]}`).join("／")}。只能當情報傳遞，不能當功能牌打出（共 6 張）`, timing: r0.timing } : r0, sa = (act) => act === "抽兩張牌" ? "抽2" : act === "棄一張手牌" ? "棄1" : "亮底", i = e.colors.length > 1 ? `linear-gradient(90deg, ${w0[e.colors[0]]} 50%, ${w0[e.colors[1]]} 50%)` : w0[e.colors[0]] ?? "#2a2622", o = `${e.colors.join("")}情報`, s = b(et, { children: [b("span", { className: "relative block overflow-hidden", style: { height: a ? 52 : 76 }, children: [d(IG, { func: e.func }), d("span", { className: "absolute top-1.5 -right-4 rotate-45 bg-[#c0394b] px-4 py-px text-[9px] font-black tracking-widest text-white shadow", "aria-hidden": !0, children: e.delivery }), d("span", { className: `absolute bottom-0.5 left-1.5 font-black text-white ${a ? "text-[13px]" : "text-[17px]"}`, style: { textShadow: "0 1px 3px #000, 0 0 6px rgba(0,0,0,0.8)" }, children: e.func })] }), b("span", { className: "block px-1.5 py-1 text-left text-white", style: { background: i }, children: [a && e.func === "公開文本" && e.probe ? d("span", { className: "block text-[8px] leading-tight font-black", children: `潛${sa(e.probe["潛伏"])}・軍${sa(e.probe["軍情"])}・醬${sa(e.probe["醬油"])}` }) : a && d("span", { className: "block h-[3px]", "aria-hidden": !0 }), !a && b(et, { children: [d("span", { className: "mt-0.5 block text-[9px] leading-snug font-bold", children: r.desc }), d("span", { className: "mt-0.5 block text-[8px] leading-tight font-black text-white/85", children: r.timing }), e.probe && e.func !== "公開文本" && b("span", { className: "mt-0.5 block rounded bg-black/35 px-1 py-0.5 text-[8px] leading-tight font-bold", children: ["潛伏：", e.probe["潛伏"], "／軍情：", e.probe["軍情"], "／醬油：", e.probe["醬油"]] })] })] })] }), l = `relative block ${a ? "w-[64px]" : "w-[96px]"} flex-none overflow-hidden rounded-lg bg-[#14100c] text-left shadow ${t ? "ring-[3px] ring-[var(--brass)] -translate-y-1.5" : "ring-1 ring-black"}`, p = `${e.func}，${o}，${e.delivery}。${r.desc}。${r.timing}`; if (n)
     return d("button", { type: "button", onClick: n, "aria-pressed": t, "aria-label": p, title: p, className: l, children: s }); return d("span", { className: l, role: "img", "aria-label": p, title: p, children: s }); }
 function u7({ char: e, identity: t, revealed: n }) { let a = b0[e.id], r = e.kind === "潛伏角色"; return b("span", { className: "block overflow-hidden rounded-lg bg-[#14100c] text-left ring-1 ring-black", children: [b("span", { className: "relative block", children: [a ? d("img", { src: a, alt: `${e.name}肖像`, className: "aspect-[16/10] w-full object-cover object-top", loading: "lazy", decoding: "async" }) : d(Hl, { name: e.name, color: e.color, className: "aspect-[16/10] w-full" }), d("span", { className: "absolute top-1 left-1 flex h-4 w-4 items-center justify-center rounded bg-[#fff8e2] text-[9px] font-black text-[#2a1e04]", "aria-hidden": !0, children: "密" }), r && d("span", { className: "absolute top-1 right-1 flex h-4 w-4 items-center justify-center rounded-full bg-black/60 text-[9px]", role: "img", "aria-label": n ? "隱藏角色（已翻開）" : "隱藏角色（蓋著，只有你看得到）", title: n ? "隱藏角色（已翻開）" : "隱藏角色（蓋著，只有你看得到）", children: "\uD83D\uDEE1" })] }), b("span", { className: "block px-1.5 py-0.5", style: { background: e.color }, children: [d("span", { className: "block truncate text-[11px] leading-tight font-black text-white", children: e.name }), b("span", { className: "block truncate text-[9px] leading-tight font-bold text-white/90", children: [e.kind.replace("角色", ""), "・", e.gender] }), t && b("span", { className: "block truncate text-[9px] leading-tight font-black text-[#f0d47c]", children: ["身份：", t] })] })] }); }
 function p7({ picking: e }) { return b("span", { className: "flex aspect-[16/11] w-full flex-col items-center justify-center gap-0.5 overflow-hidden rounded-lg text-center ring-1 ring-black", style: { background: "linear-gradient(160deg, #4a1620 0%, #241016 55%, #14100c 100%)" }, role: "img", "aria-label": e ? "尚未選好角色" : "隱藏角色，蓋著，其他人不知道是誰", children: [d("span", { className: "text-lg leading-none", "aria-hidden": !0, children: "\uD83D\uDEE1" }), d("span", { className: "text-[10px] leading-tight font-black text-[#f0d47c]", children: e ? "選角中…" : "隱藏角色" }), d("span", { className: "text-[9px] leading-tight font-bold text-[#cbbd97]", children: e ? "" : "蓋著・發動技能才翻開" })] }); }
@@ -16020,7 +16262,7 @@ catch {
     return d("main", { className: "px-4 py-16 text-center text-[var(--dim)]", children: "載入房間中…" }); if (h.error && f?.phase !== "finished" || !f)
     return b("main", { className: "mx-auto max-w-md px-4 py-16 text-center", children: [d("p", { className: "font-bold text-[var(--danger)]", children: aa(h.error) }), d("button", { type: "button", onClick: n, className: "btn-gold mt-4 rounded-xl px-5 py-2 font-black", children: "回到大廳" })] }); let Oe = f.seats[f.acting ?? f.turn]?.name ?? "", Pe = f.phase === "playing" ? f.trio?.confirm ?? null : null, te = Pe ? Pe.confirmed.filter(Boolean).length : 0, le = f.phase === "lobby" ? "等待房主開始" : f.phase === "finished" ? "遊戲結束" : f.banner ? "本輪結束" : Pe ? `翻牌結束，等待所有玩家確認（${te}/${f.seats.length}）` : f.generic?.extra?.kind === "pick" ? f.canAct ? "選角階段：輪到你選角色" : `選角階段：等 ${Oe} 選角色` : f.needsAi ? `${Oe} 思考中…` : f.canAct ? `輪到 ${Oe}（你）` : `輪到 ${Oe}`, we = f.phase !== "lobby", fe = we, W = we && (f.game === "splendor" || f.game === "seasalt" || f.game === "loveletter" || f.game === "terra" || f.game === "abraca" || f.game === "message"), ne = we && (W || f.game === "trio" || f.game === "rummikub"); return b("main", { className: fe ? `mx-auto flex h-[100dvh] w-full flex-col pb-safe sm:px-4 ${ne ? "overflow-y-auto" : "overflow-hidden"} ${f.game === "splendor" ? "max-w-[1100px] px-1.5" : f.game === "abraca" || f.game === "message" ? "max-w-[1200px] px-2" : "max-w-5xl px-2"}` : "mx-auto w-full max-w-6xl px-3 pb-20 sm:px-4", children: [b("header", { className: `flex flex-none items-center gap-1.5 sm:gap-2 ${fe ? "flex-nowrap pt-2" : "flex-wrap pt-4"}`, children: [d("button", { type: "button", onClick: de, disabled: se.isPending, "aria-label": "離開房間回到大廳（所有真人離開後房間自動刪除）", className: `btn-plain flex-none rounded-full font-black ${fe ? "px-2.5 py-1.5 text-sm" : "px-3.5 py-1.5"}`, children: "← 離開" }), b("div", { className: fe ? "min-w-0 flex-1" : "order-first w-full min-w-0 sm:order-none sm:w-auto sm:flex-1", children: [d("h1", { className: `font-display truncate font-black ${fe ? "text-base sm:text-xl" : "text-xl sm:text-2xl"}`, children: f.name }), b("p", { className: `text-[var(--dim)] ${fe ? "hidden truncate text-xs sm:block" : "text-sm"}`, children: [Ia[f.game], f.game === "splendor" && "・寶可夢版", f.game === "trio" && (f.mode === "spicy" ? " · 辛辣模式" : " · 簡單模式"), f.game === "rummikub" && (f.rkMeldMode === "single" ? " · 單組破冰" : " · 多組破冰"), f.phase === "playing" && ` · 第 ${f.round} 輪`] })] }), d("button", { type: "button", onClick: Se, "aria-label": `複製房間代碼 ${t}`, className: `btn-outline font-latin flex-none rounded-full font-black ${fe ? "px-2.5 py-1.5 text-sm tracking-widest" : "px-3.5 py-1.5 tracking-[0.2em]"}`, children: fe ? `${t} ⧉` : `代碼 ${t} ⧉` }), f.hasPassword && !fe && d("span", { className: "chip-badge rounded-full px-3 py-1.5 text-sm font-black", children: "密碼保護" }), d("button", { type: "button", onClick: () => s(!0), className: `btn-plain flex-none rounded-full font-black ${fe ? "px-2.5 py-1.5 text-sm" : "px-3.5 py-1.5"}`, children: "規則" }), fe && d("button", { type: "button", onClick: () => m(!0), className: "btn-plain flex-none rounded-full px-2.5 py-1.5 text-sm font-black", children: "管理" })] }), b("div", { role: "status", className: `flex-none rounded-2xl px-4 text-center font-black ${fe ? "mt-1 py-1 text-sm" : "mt-3 py-2.5"} ${f.phase === "playing" && (f.canAct || Pe !== null && f.mySeats.some((B) => !Pe.confirmed[B])) ? "btn-gold" : "panel text-[var(--dim)]"}`, children: [le, f.phase === "playing" && f.splendor?.finalRound && " · 最後一輪！"] }), f.needsAi && D && d("div", { className: "mt-2 text-center", children: d("button", { type: "button", disabled: C.isPending, onClick: () => { k.current = "", C.mutate(); }, className: "btn-outline rounded-full px-4 py-1.5 text-sm font-black", children: "AI 好像停住了？點我讓 AI 繼續行動" }) }), f.phase === "finished" && b("section", { "aria-label": "遊戲結果", className: we ? "panel pop-in fixed inset-x-4 top-1/2 z-50 mx-auto max-w-md -translate-y-1/2 overflow-hidden rounded-3xl p-6 text-center shadow-2xl ring-2 ring-[var(--brass)]" : "panel pop-in relative mt-4 overflow-hidden rounded-3xl p-6 text-center ring-2 ring-[var(--brass)]", children: [d("p", { className: "mx-auto flex h-20 w-20 items-center justify-center rounded-full text-5xl", style: { background: "#ffeeb0", boxShadow: "0 0 44px rgba(217,182,74,0.55), inset 0 2px 4px rgba(255,255,255,0.7)" }, "aria-hidden": !0, children: "★" }), b("h2", { className: "font-display title-gold mt-3 text-3xl font-black sm:text-4xl", children: [f.winners.map((B) => f.seats[B]?.name ?? "").join("、"), " 獲勝！"] }), d("p", { className: "mt-1 text-[var(--dim)]", children: f.winReason }), b("p", { className: "mt-2 text-sm font-bold text-[var(--dim)]", children: ["遊戲結束，房間會自動刪除", f.deleted ? "（已刪除）" : "（所有玩家看過結果後）", "；想再玩請回大廳重新建房。"] }), d("div", { className: "mt-5 flex flex-col justify-center gap-3 sm:flex-row", children: d("button", { type: "button", onClick: de, disabled: se.isPending, className: "btn-gold rounded-2xl px-6 py-3 text-lg font-black", children: "回大廳換遊戲" }) })] }), b("div", { className: (f.game === "abraca" || f.game === "message") && we ? "flex flex-col gap-1 lg:flex-row lg:items-start lg:gap-3" : "contents", children: [f.phase !== "lobby" && d("div", { className: `board-wrap ${f.game === "abraca" || f.game === "message" ? "min-w-0 flex-1" : ""}`, "data-game": f.game, style: f.game === "splendor" && W ? { height: "calc(100dvh - 6.9rem)", flex: "none" } : f.game === "abraca" ? { flex: "1 1 auto" } : f.game === "message" ? { flex: "1 1 auto", minHeight: "calc(100dvh - 6.9rem)" } : W ? { minHeight: "calc(100dvh - 6.9rem)", flex: "none" } : ne ? { flex: "1 0 auto" } : void 0, children: f.game === "splendor" ? d(mZ, { room: f, onMove: (B) => _.mutate(B), busy: _.isPending }) : f.game === "trio" ? d(gZ, { room: f, onMove: (B) => _.mutate(B), busy: _.isPending, onConfirm: (B) => R.mutate(B), confirmBusy: R.isPending }) : f.game === "rummikub" ? d(xZ, { room: f, onMove: (B) => _.mutate(B), busy: _.isPending }) : f.game === "saboteur" ? d(kZ, { room: f, onMove: (B) => _.mutate(B), busy: _.isPending }) : f.game === "catan" ? d($Z, { room: f, onMove: (B) => _.mutate(B), busy: _.isPending }) : f.game === "abraca" ? d(CZ, { room: f, onMove: (B) => _.mutate(B), busy: _.isPending }) : f.game === "loveletter" ? d(LZ, { room: f, onMove: (B) => _.mutate(B), busy: _.isPending }) : f.game === "seasalt" ? d(PZ, { room: f, onMove: (B) => _.mutate(B), busy: _.isPending }) : f.game === "codenames" ? d(zZ, { room: f, onMove: (B) => _.mutate(B), busy: _.isPending }) : f.game === "terra" ? d(AZ, { room: f, onMove: (B) => _.mutate(B), busy: _.isPending }) : d(GenericBoard, { room: f, onMove: (B) => _.mutate(B), busy: _.isPending }) }), W && d("div", { className: f.game === "abraca" || f.game === "message" ? "flex-none pt-2 pb-6 lg:sticky lg:top-2 lg:w-80 lg:pt-4" : "flex-none pt-2 pb-6", children: d(hZ, { room: f, compact: f.game === "seasalt", side: f.game === "abraca" || f.game === "message", sending: M.isPending, onSend: (B, he) => M.mutate({ text: B, seat: he }) }) })] }), f.phase === "lobby" && d(lZ, { room: f, onOp: (B) => I.mutate(B), onStart: () => G.mutate(), starting: G.isPending, copyCode: Se }), (!fe || u) && b("section", { "aria-label": "房間管理", className: fe ? "panel pop-in fixed inset-x-4 top-1/2 z-40 mx-auto flex max-w-md -translate-y-1/2 flex-wrap items-center gap-x-6 gap-y-3 rounded-3xl p-4 shadow-2xl ring-2 ring-[var(--brass)]" : "panel mt-6 flex flex-wrap items-center gap-x-6 gap-y-3 rounded-3xl p-4", children: [b("div", { className: "min-w-56 flex-1", children: [d("h2", { className: "font-display text-lg font-black", children: "房間管理" }), b("p", { className: "mt-1 text-sm text-[var(--dim)]", children: ["把代碼 ", d("span", { className: "font-black tracking-widest", children: t }), " ", "傳給朋友，他們在大廳輸入代碼就能加入空位", f.hasPassword ? "；這個房間有密碼，記得也把密碼告訴他們" : "", "。 所有真人手動離開、或遊戲結束後，房間會自動刪除；網路斷線則保留 1 小時可重連。"] })] }), f.isHost ? l ? b("div", { className: "flex gap-2", children: [d("button", { type: "button", disabled: X.isPending, onClick: () => X.mutate(), className: "rounded-xl bg-[#c0394b] px-5 py-2 font-black text-white shadow-lg disabled:opacity-50", children: "確定刪除" }), d("button", { type: "button", onClick: () => p(!1), className: "btn-plain rounded-xl px-5 py-2 font-black", children: "取消" })] }) : d("button", { type: "button", onClick: () => p(!0), className: "rounded-xl border border-[rgba(224,101,124,0.6)] bg-[rgba(224,101,124,0.08)] px-5 py-2 font-black text-[var(--danger)] transition-colors hover:bg-[rgba(224,101,124,0.16)]", children: "刪除房間" }) : d("button", { type: "button", disabled: se.isPending, onClick: () => se.mutate(), className: "btn-plain rounded-xl px-5 py-2 font-black", children: "離開房間" }), fe && d("button", { type: "button", onClick: () => m(!1), className: "btn-plain rounded-xl px-5 py-2 font-black", children: "關閉" }), a && d("span", { className: "sr-only", children: a })] }), o && d(dZ, { game: f.game, mode: f.mode, rkMeldMode: f.rkMeldMode ?? "multi", onClose: () => s(!1) })] }); }
 function lZ({ room: e, onOp: t, onStart: n, starting: a, copyCode: r }) { let i = Cu[e.game]; return b("section", { "aria-label": "等待大廳", className: "mt-4 panel rounded-3xl p-5 shadow", children: [b("div", { className: "flex flex-wrap items-center justify-between gap-2", children: [b("h2", { className: "font-display text-2xl font-black", children: [d("span", { className: "mr-2 text-[var(--brass)]", "aria-hidden": !0, children: "◆" }), "座位安排"] }), b("span", { className: "text-sm font-bold text-[var(--dim)]", children: [e.seats.length, " / ", i.max, " 人"] })] }), d("ul", { className: "mt-4 space-y-2", children: e.seats.map((o, s) => b("li", { className: "panel-inset flex flex-wrap items-center gap-2 rounded-2xl px-4 py-3", children: [d("span", { className: "flex h-11 w-11 flex-none items-center justify-center rounded-full text-lg font-black text-white shadow-lg ring-2 ring-[rgba(240,212,124,0.65)]", style: { background: o.kind === "ai" ? "#b18ae0" : "#6fe0a8" }, "aria-hidden": !0, children: o.kind === "ai" ? "AI" : o.name.slice(0, 1) }), b("span", { className: "min-w-32 flex-1", children: [b("span", { className: "block truncate font-black", children: [o.name, o.isHostSeat && d("span", { className: "ml-2 text-sm text-[var(--brass)]", children: "房主" }), o.isMine && !o.isHostSeat && d("span", { className: "ml-2 text-sm text-[var(--dim)]", children: "（你）" })] }), b("span", { className: "block text-sm text-[var(--dim)]", children: [o.kind === "ai" ? `AI 玩家 · ${JW[o.difficulty]}` : o.claimed ? "真人玩家" : "等待加入（或由房主代打）", e.game === "codenames" && ` · ${s % 2 === 0 ? "紅隊" : "藍隊"}${s < 2 ? "隊長" : "隊員"}`] })] }), e.isHost && s > 0 && b("span", { className: "flex flex-wrap items-center gap-1.5", children: [o.kind === "ai" && b("select", { "aria-label": `${o.name} 的難度`, value: o.difficulty, onChange: (l) => t({ op: "setDifficulty", seat: s, difficulty: l.target.value }), className: "field rounded-lg px-2 py-1 text-sm font-bold", children: [d("option", { value: "easy", children: "簡單" }), d("option", { value: "normal", children: "普通" }), d("option", { value: "hard", children: "困難" })] }), b("button", { type: "button", onClick: () => t({ op: "toggleKind", seat: s }), "aria-label": `把座位 ${s + 1} 改成${o.kind === "ai" ? "真人" : "AI"}`, className: "btn-plain rounded-lg px-2.5 py-1 text-sm font-black", children: ["改", o.kind === "ai" ? "真人" : "AI"] }), d("button", { type: "button", onClick: () => t({ op: "removeSeat", seat: s }), "aria-label": `移除座位 ${s + 1}`, className: "btn-plain rounded-lg px-2.5 py-1 text-sm font-black text-[var(--danger)]", children: "移除" })] })] }, s)) }), e.isHost && b(et, { children: [b("div", { className: "mt-4 flex flex-wrap gap-2", children: [d("button", { type: "button", disabled: e.seats.length >= i.max, onClick: () => t({ op: "addAi" }), className: "rounded-xl border-2 border-dashed border-[rgba(201,162,39,0.55)] bg-[rgba(217,182,74,0.06)] px-4 py-2 font-black text-[var(--brass)] transition-colors hover:bg-[rgba(217,182,74,0.15)] disabled:opacity-40", children: "＋ 加 AI 玩家" }), d("button", { type: "button", disabled: e.seats.length >= i.max, onClick: () => t({ op: "addHuman" }), className: "rounded-xl border-2 border-dashed border-[rgba(201,162,39,0.55)] bg-[rgba(217,182,74,0.06)] px-4 py-2 font-black text-[var(--brass)] transition-colors hover:bg-[rgba(217,182,74,0.15)] disabled:opacity-40", children: "＋ 加真人座位" }), e.game === "trio" && d("div", { className: "min-w-56 flex-1", children: d(hs, { label: "命運三重奏模式", value: e.mode, onChange: (o) => t({ op: "setMode", mode: o }), options: [{ value: "simple", label: "簡單模式" }, { value: "spicy", label: "辛辣模式" }] }) }), e.game === "rummikub" && d("div", { className: "min-w-56 flex-1", children: d(hs, { label: "拉密破冰方式", value: e.rkMeldMode ?? "multi", onChange: (o) => t({ op: "setRkMeldMode", rkMeldMode: o }), options: [{ value: "multi", label: "多組合計 30 點" }, { value: "single", label: "單組 30 點" }] }) })] }), d("button", { type: "button", disabled: a, onClick: n, className: "btn-gold mt-5 w-full rounded-2xl px-6 py-4 text-xl font-black", children: a ? "發牌中…" : "開始遊戲" }), b("p", { className: "mt-3 text-center text-sm text-[var(--dim)]", children: ["想邀朋友？先", d("button", { type: "button", onClick: r, className: "mx-1 font-black text-[var(--brass)] underline decoration-dotted underline-offset-4", children: "複製房間代碼" }), "傳給他們", e.hasPassword ? "（別忘了房間密碼）" : "", "，加入後再開始。"] })] }), !e.isHost && b("p", { className: "mt-4 text-center font-bold text-[var(--dim)]", children: ["已就座，等房主開始遊戲…", e.game === "rummikub" && `（破冰方式：${e.rkMeldMode === "single" ? "單組 30 點" : "多組合計 30 點"}）`] })] }); }
-var cZ = { splendor: ["寶可夢版璀璨寶石：你是寶可夢訓練家，收集屬性寶石（籌碼中央是屬性圖案：冰＝雪花、水＝水滴、草＝葉子、火＝火焰、岩＝岩石，電金幣＝閃電可當萬用寶石；右下角的數字是數量）、收服寶可夢卡、獲得道館館主認可，先達到 15 分的人觸發最後一輪，分數最高者成為寶可夢大師。", "每回合選一個動作：拿 3 枚不同屬性寶石／拿 2 枚相同屬性（該堆至少剩 4 枚）／保留 1 張寶可夢卡並拿 1 枚電金幣／購買 1 張寶可夢卡。卡片分一至三星：不同花費是不同的寶可夢，一星卡是一階（初始型態）、二星卡是二階（一次進化）、三星卡是三階（最終進化），卡片名字旁邊的屬性圖案就是它提供的折扣屬性，下方深色區是需要的寶石費用。", "買到的卡給你該屬性的永久折扣。回合結束時寶石不能超過 10 枚。折扣達到道館館主的要求時，館主在回合結束自動給你徽章 +3 分（每回合最多一位）。同分時買的卡較少者獲勝。"], trio: ["牌組有 1–12 各三張，手牌已由小到大排好。你的回合一張一張翻牌：可翻任意玩家最小／最大的一張，或中央任意一張。數字都相同就繼續翻，不同就結束回合。", "翻錯（數字不一致）時，翻出的牌留在原來的位置，等所有玩家都按「確認看好了」才蓋回去換下一位（記住位置是關鍵）；湊齊三張相同數字則直接收入，不用再確認。已收入的組別可以點按（或滑鼠移過去）查看需要配合的數字。", "簡單模式：集齊任意三組三重奏獲勝；辛辣模式：集齊兩組相加或相減等於 7 的三重奏獲勝。集齊三張 7 直接獲勝。"], rummikub: ["每人 14 張牌（數字 1–13、四色各兩套，另有 2 張小丑牌可當任何牌）。目標是率先出完手牌。", "牌組有兩種：順子（同色連續數字，如紅 4-5-6）與刻子（同數字不同色，如三張 9），至少 3 張。", "第一次出牌（破冰）不能動桌上的牌，方式在建立房間時選：一種是多組牌合計至少 30 點，另一種是只能出 1 組牌且該組至少 30 點。破冰之後可以任意重組桌面：拆牌組、接牌、換牌，只要結束時每組都合法、且至少打出一張手牌。", "不想或不能出牌就抽一張結束回合。每回合結束後，桌面牌組與手牌會自動排好順序再換下一位。牌池抽完時，手牌點數最少的人獲勝（小丑算 30 點）。"], saboteur: ["每輪秘密分配身份：好矮人要鋪隧道連到藏金礦的目標牌，壞矮人要暗中阻撓。共打三輪，累計金塊最多者獲勝（本網站 3–10 人）。", "你的回合三選一：鋪一張道路牌（開口要與相鄰牌吻合並連回起點；工具壞了不能鋪路）／打一張行動牌（破壞或修復工具、落石移除一段隧道、地圖偷看一個目標）／棄一張牌。然後抽一張補手牌。", "隧道連到目標牌就翻開：是石頭就繼續挖，是金礦好矮人獲勝並分金塊；牌出完還沒挖到，壞矮人獲勝得分。小心：有些道路牌是死路，看起來通暢其實不通。"], catan: ["在六角島上開拓：先蛇形順序各放兩座村莊與道路，第二座村莊給你起始資源。率先達到 10 分獲勝（村莊 1 分、城市 2 分、發展卡勝利點、最長道路與最大軍隊各 2 分）。", "你的回合先擲骰：擲出數字時，數字地形旁的村莊／城市產出資源（城市雙倍）。擲出 7 時手牌超過 7 張的人棄一半，你移動盜賊並搶一位玩家一張資源；盜賊在的地形不產出。", "之後可以自由行動：蓋道路（木材＋磚塊）、村莊（木材＋磚塊＋羊毛＋小麥，不能與其他村莊相鄰）、升級城市（2 小麥＋3 礦石）、買發展卡（羊毛＋小麥＋礦石）。", "交易：與銀行 4 換 1（有港口更便宜：一般港口 3 換 1、專屬港口 2 換 1），也可以向其他玩家提出交易等對方接受。發展卡每回合限打一張，剛買的下回合才能打（騎士可在擲骰前打）。"], abraca: ["一局分很多輪，每輪結算一次積分，跨輪累計先到 8 分獲勝。每輪開始每人 6 ♥ 生命（最大值也是 6），洗混 36 張牌，每人隨機抽取 5 張魔法卡牌，面朝外——不能看自己的牌，可以看其他玩家的牌。此外還要取出一些牌作為「秘密牌」：2 人遊戲有 12 張秘密牌、3 人遊戲有 6 張、4–5 人遊戲有 4 張，其餘是牌堆；畫面最上面會顯示牌堆剩餘與秘密牌剩餘數量。", "你的回合詠唱一個 1–8 號法術：面前有對應石頭就成功施放，可以連鎖再詠唱（編號不能變小）；沒有就出包，扣 1 血（詠唱 1 號失敗擲骰扣 1–3 血），回合結束。回合結束從牌堆補回 5 顆。", "道具介紹（共 36 顆、8 種，編號＝該法術總顆數，越小越強也越險）：1 古代巨龍×1（擲骰，其他人扣 1–3 血）／2 黑暗幽靈×2（其他人扣 1 血、你回 1 血）／3 甜蜜的夢×3（擲骰回 1–3 血）／4 貓頭鷹×4（查看並獲取一張秘密牌，看到的秘密牌會留在你的玩家格裡作為資訊、只有你看得到，本輪若你存活，每張秘密牌多加 1 分）／5 閃電暴風雨×5（上家與下家各扣 1 血）／6 暴風雪×6（上家扣 1 血）／7 火球×7（下家扣 1 血）／8 魔法藥水×8（回 1 血）。上家／下家依遊戲順序：上家是前一位玩家、下家是下一位玩家，行動紀錄也會寫出玩家名字。施法失敗扣 1 血，古代巨龍失敗擲骰扣 1–3 血。對局中把滑鼠移到卡面上（手機點一下卡面）就會顯示該道具介紹。", "一口氣施放完面前所有石頭獨得 3 分；有人生命耗盡，補最後一擊的人得 3 分、其他倖存者 1 分；本輪存活的人，每張秘密牌再 +1 分。若兩人以上同時血量歸零，歸零者該輪都不得分（秘密牌也不計），其他存活者照常計分。"], loveletter: ["每人一張手牌，輪到你先按「摸牌」抽第二張、再打出一張（AI 自動摸牌）。活到最後或牌堆抽完時手牌最大的人贏得該輪，拿到好感標記；先集滿目標標記（2 人 7 枚、3 人 5 枚、4–5 人 4 枚、6 人 3 枚）獲勝。牌組共 16 張：衛兵×5、神父×2、男爵×2、侍女×2、王子×2、國王×1、伯爵夫人×1、公主×1；桌面中央的牌組一覽只顯示每種牌與張數（總張數／未見），功能寫在手牌卡面上，方便推算。玩家格子平均分在左右兩側，打出的牌越多格子自動拉大；選衛兵猜職業時，職業以條列式顯示在手牌區右方（只顯示編號與職業名稱），手牌區高度固定，行動時不會壓縮玩家格。", "1 衛兵：猜一位玩家手牌（不能猜衛兵），猜中他出局。2 神父：偷看一位玩家手牌。3 男爵：與一位玩家比手牌，小的出局。4 侍女：直到下回合不受影響。", "5 王子：指定一位玩家棄牌重抽（可指自己）。6 國王：與一位玩家交換手牌。7 伯爵夫人：同時持有國王或王子時必須打出她。8 公主：打出或棄掉她立刻出局。"], seasalt: ["牌組共 58 張，顏色與張數照實體版（卡面左上角標顏色）：螃蟹 9、帆船 8、魚 7、貝殼 6、游泳者 5、鯊魚 5、章魚 5、美人魚 4（白）、企鵝 3、水手 2、燈塔／魚群／企鵝群／船長各 1。開局先在兩個棄牌堆各翻一張正面牌，牌堆放在中間。你的回合：從中間牌堆抽兩張選一張留下（另一張棄到棄牌堆），或直接拿一個棄牌堆最上面那張。接著可以打出組合牌（每對 1 分）：螃蟹對先選一個棄牌堆、再從那一堆挑一張（只能看選的那堆）、帆船對再來一回合、魚對抽一張、鯊魚＋游泳者偷一位玩家一張手牌。", "收集牌計分：貝殼 1–6 張得 0／2／4／6／8／10 分；章魚 1–5 張得 0／3／6／9／12 分；企鵝 1–3 張得 1／3／5 分；水手 1 張 0 分、2 張 5 分。加分牌：燈塔每張帆船 +1、魚群每張魚 +1、企鵝群每張企鵝 +2、船長每張水手 +3。美人魚每張選一種不同顏色，依該色張數得分（美人魚本身是白色牌，也計入顏色張數），集齊 4 張直接獲勝。", "取牌並處理完效果後，牌面分（手牌＋已打出組合）達 7 分可展示手牌結束本輪，也可繼續玩不結束。喊停（STOP）：立即結束，所有人亮出手牌，各自得自己的牌面分。最後機會（LAST CHANCE）：你先亮出手牌，不再行動，手牌也不再被動；其他玩家依次各進行最後一個回合，仍可取牌和打出組合，但不能再喊停或宣布最後機會（帆船仍讓他們獲得額外回合）；完成最後一回合的人也亮出手牌，已經亮牌的人不能再被游泳者與鯊魚搶牌。", "所有人結束後比較牌面分，這時會用到顏色獎勵：你張數最多的一種顏色有幾張，就獎勵幾分，不需要有美人魚（美人魚得分已計入牌面分）。最後機會賭贏（你的牌面分最高或並列最高）：你得牌面分＋顏色獎勵，其他人只得顏色獎勵；賭輸：你只得顏色獎勵，其他人正常得牌面分。牌堆抽完該輪無人得分。累計先達 40／35／30 分（2／3／4 人）獲勝。"], codenames: ["紅藍兩隊各有一位隊長看得到 25 個詞的真實身份：自己隊的特務、對方特務、路人，還有一名刺客。座位 1、3、5 紅隊，2、4、6 藍隊，座位 1 與 2 是隊長。", "隊長給一個提示詞加數字（例如「水果 3」），提示詞不能是場上的詞。隊員輪流猜詞，最多猜數字＋1 次：猜中自家特務可繼續，猜到路人或對方特務回合結束，猜中刺客立刻落敗。", "先找齊自家所有特務的隊伍獲勝（先手隊 9 個、後手隊 8 個）。AI 隊長會用類別詞提示；你當隊長時，提示用類別詞（動物、水果、交通…）AI 隊員比較聽得懂。"], avalon: ["正義方（梅林、派西維爾、忠臣）要完成 3 次任務；邪惡方（莫甘娜、刺客）要讓 3 次任務失敗，或在正義方完成 3 次任務後刺中梅林逆轉。網站版 5–10 人。", "梅林看得到邪惡方是誰，但不能暴露；派西維爾看得到梅林與莫甘娜兩人，分不清誰是誰；邪惡方互相認識。", "每輪隊長挑選隊員出任務，全員投票同意才出發（連續否決 5 次邪惡方直接獲勝）。隊員秘密打成功／失敗牌，正義方只能打成功；只要有一張失敗，任務就失敗。"], onuw: ["每人一張角色牌，中央還有 3 張。夜晚依序行動：狼人確認同伴（獨狼可偷看一張中央牌）、預言家查看一位玩家或中央兩張、強盜與人換牌並查看、搗蛋鬼交換兩位玩家的牌、失眠者查看自己最後的牌。", "天亮後依序投票，票數最高的人被處決（平票一起死）。有狼人被處決村民陣營獲勝；狼人逃過處決則狼人獲勝。若場上根本沒有狼人，必須無人死亡村民才贏。注意：你的最終身份可能已被換掉！"], werewolf: ["網站版 6–12 人：狼人（6–7 人 2 隻、8–10 人 3 隻、11–12 人 4 隻）、預言家、女巫與村民。夜晚狼人襲擊一人，預言家查驗一位玩家是狼還是好人，女巫可用解藥救人或毒藥毒人（各一瓶）。", "白天公布死者後全員投票放逐一人（平票無人出局）。狼人全滅好人獲勝；狼人數量不少於好人時狼人獲勝。"], carcassonne: ["輪流抽一塊版塊放到版圖上，邊緣必須吻合：城堡接城堡、道路接道路、田野接田野。放下後可派一個米寶佔領這塊版塊上的城堡、道路或修道院（已被佔領的不能再派），米寶共 7 個。", "城堡完成（沒有缺口）每塊 2 分、盾牌再 +2；道路完成每塊 1 分；修道院被 8 塊版塊包圍得 9 分。得分後米寶回到手上。版塊用完結算未完成的：城堡每塊 1 分、道路每塊 1 分、修道院依周圍版塊數得分。佔領人數多者得分，平手都得分。"], bohnanza: ["手牌順序不能重排！你的回合必須種下最前面那張豆子到豆田（同種豆才能種同一田，否則要先收成那塊田），可選擇再種第二張。接著翻開 2 張交易牌，其他玩家依序可拿走種下，剩下的你可種下或棄掉，最後抽 3 張補到手牌後面。", "收成時依豆子種類與數量換金幣（例如咖啡豆 4 張 1 金幣、12 張 4 金幣）。只有 1 張的豆田不能在另一田有更多豆子時收成。花 3 金幣可買第三塊豆田。牌堆洗牌兩輪後結束，金幣最多者獲勝。"], citadels: ["每輪秘密挑選一個角色，依編號順序行動：1 刺客暗殺一個角色、2 盜賊偷一個角色的金幣、3 魔法師換手牌、4 國王拿皇冠、5 主教建築免疫拆毀、6 商人多拿金幣、7 建築師多抽牌可蓋 3 棟、8 軍閥可付費拆建築。國王／主教／商人／軍閥還依對應顏色建築拿金幣。", "行動時先領收入（2 金幣或抽 2 選 1 張建築牌），再蓋建築（同名不能重複）。有人蓋滿 7 棟就觸發結算：建築分數加總，五種顏色齊全 +3，率先蓋滿 +4、其他蓋滿者 +2。"], drawguess: ["每題一位畫家看到題目後畫出來（不能寫字），其他人依序看圖猜題目，畫面會顯示類別。第一個猜中的得 3 分、之後猜中得 2 分，每有人猜中畫家得 1 分。共進行人數兩倍的題數，總分最高獲勝。AI 畫家會畫簡筆圖，AI 猜題者依圖案與類別猜測。"], telestrations: ["每人拿到一個詞，畫給下一位猜；猜完的人再把猜到的詞畫給下一位，一路傳到最後。揭曉時若最後猜中原詞，出題者與最後猜中者各 +2，中途猜中原詞的人 +1。傳遞過程中只能看到上一棒的圖或詞。"], exploding: ["輪流行動：可以打出功能牌（跳過、攻擊讓下家連續行動 2 回合、恩惠要一張牌、洗牌、預見未來看牌堆頂 3 張），或打出一對相同的貓偷一位玩家一張牌，最後抽一張牌結束回合。", "抽到爆炸貓時若有拆除卡可化解，並決定把爆炸貓塞回牌堆哪個位置；沒有拆除卡就出局。活到最後的人獲勝。本網站版不含「否決」牌。"], tiki: ["9 隻堤基疊成塔，每人秘密拿到 3 隻目標堤基。輪流打出手牌：把一隻堤基上移 1／2／3 格、下移 1 格，或推倒（移除）最底層的堤基。", "只剩 3 隻堤基或手牌打完時結算：你的目標堤基在第 1／2／3 名分別得 4／3／2 分。共打 3 輪，總分最高獲勝。"], sanguosha: ["開局先選角：主公先選、其餘依序從 5 名候選武將中自選一位（不可重複，身份保密）。武將池共 58 名，含標準版與風、火、林、山、一將成名擴充；角色卡面顯示勢力、體力與全部技能，標「簡化」的技能在本網站未完整實作（例如判定、拼點類），其餘技能實際生效。", "身份：主公（公開）、忠臣保護主公、反賊殺主公、內奸活到最後。每位武將有專屬技能。回合流程：摸 2 張、出牌、棄牌到體力上限。每回合限用一張【殺】（張飛與諸葛連弩除外），【殺】的距離依座位計算，武器與馬可改變距離。", "【閃】抵消【殺】、【桃】回復體力或救瀕死的人。錦囊：決鬥、南蠻入侵、萬箭齊發、無中生有、過河拆橋、順手牽羊、桃園結義。擊殺反賊摸 3 張；主公誤殺忠臣棄掉所有牌。主公陣亡反賊獲勝（內奸是唯一倖存者時內奸獲勝）；反賊與內奸全滅主公忠臣獲勝。"], message: ["《風聲》是隱藏身份的情報傳遞遊戲，網站版 2–7 人。潛伏與軍情是兩個情報組織，醬油是被捲入的第三方。身份保密：2 人潛伏／軍情各 1，3 人各 1 名，4 人潛伏／軍情各 1、醬油 2，5 人潛伏／軍情各 2、醬油 1，6 人各 2 名，7 人潛伏／軍情各 2、醬油 3。","【選角】每人發 2 張角色卡選 1 張，角色牌直接放在你的玩家格裡。右上角有盾牌的是隱藏角色：一開始蓋著，其他玩家不知道你選了什麼角色、也不知道性別，等到發動技能需要翻開時才會翻開；公開角色在全員選好後翻開。卡面左邊「密」是機密任務。技能分覆蓋技（紅、蓋著時發動、多半要翻開角色）、公開技（藍）與大絕（黃、整場一次），全部實際生效：你的玩家格角色框裡每個技能名稱就是按鈕，時機到會亮金框，點下去若需要目標會亮起玩家格／手牌／面前情報引導你點選，可取消；標「自動」的是被動／觸發技能，條件到自動生效；時機未到或次數用完會變暗，滑鼠停留可看原因與技能說明。自己面朝下的隱藏角色只有你看得到技能鈕，點發動才翻開；他人面朝下不顯示技能名稱。少數次要選擇（抽牌後選牌放回、死亡觸發選牌等）由網站自動決定，歷程會寫明。","【勝負與死亡】潛伏只要有一位隊員面前集齊 3 張紅情報，全陣營獲勝；軍情集齊 3 張藍情報獲勝；醬油達成自己角色卡上的機密任務獲勝（卡面左邊「密」，例如集三張紅情報、手牌集齊四張識破、親手讓某人死亡、有人宣告勝利時攔截等，逐名判定；致命香水沒有機密任務，醬油時靠臨危受命換身份或獨活）。非醬油不看機密任務。面前集滿 3 張黑情報立即死亡：棄掉所有手牌並公開身份與角色，集滿三黑的瞬間不能用燒毀救人；若同時達成勝利與死亡，先判定死亡。情報只有收下放在面前才算，手上有黑牌不用擔心。","【一張牌兩種用法】每張牌同時是功能牌與情報：牌名與下方介紹是功能，底部色帶是情報顏色，右上角是傳遞方式。顏色分紅、藍、黑，半紅半黑與半藍半黑的雙色情報兩種顏色都算（例如紅黑同時算一張紅與一張黑）。當情報傳遞時只看顏色與傳遞方式；當功能牌使用時只看牌名效果。","【回合流程】輪到你先抽 2 張牌。回合分傳遞階段與出牌階段，兩者沒有先後順序：可以先出功能牌再傳情報，也可以傳完再出。傳遞階段必須從手牌選恰好 1 張當情報傳出，不能多也不能少；功能牌可以出很多張、也可以一張都不出，手牌沒有上限。操作：點一張手牌只看那張牌現在能做的動作；點兩下手牌打出功能（需要目標時再點亮起的玩家格或面前情報）；要傳情報先按指示列的「傳遞情報」，按鈕亮起後再點要傳的牌，直達再點一位玩家格。角色牌在玩家格裡，滑鼠移上去浮現角色全部資訊、移開才消失（點一下可固定，點外面或 ✕ 關閉；手機點一下看），蓋著的角色別人看不到。桌面右邊（手機在桌面下方）有遊戲歷程與聊天框，歷程只記公開事件（傳遞、出功能牌、收拒情報、死亡公開等），面朝下情報與手牌等秘密不會寫進去。","【三種傳遞】直達：面朝下直接放指定玩家面前，對方可以收下翻開放面前，也可以拒收——拒收就退回給出牌者強制收下並公開。密電：面朝下逆時針放下一位玩家面前，他收下就翻開，拒收就繼續逆時針傳給下一位；所有人都拒收、傳回出牌者面前時，出牌者強制收下公開。文本：面朝上公開放下一位面前，收下放面前，拒收繼續傳，繞回出牌者強制收下。","【回應與中斷】功能牌打出後，系統依序問其他玩家要不要用識破抵銷（識破也能被識破，後發先至結算）或燒毀黑情報；情報傳遞途中依序問每一位玩家要不要出功能卡（調虎離山、截獲、調包、燒毀，回合玩家還能補鎖定），只要有人出卡就重新問一輪，直到所有人都不出牌，才由情報面前的人決定收不收；不想出牌按指示列的「不使用牌」。被鎖定的人情報到面前不能拒收、不能轉移；被調虎離山的人本次傳遞不能收；同時受兩者影響時鎖定優先。燒毀可以在這些詢問時機與回合結束前使用。","【功能牌一覽】鎖定：指定一位玩家，本回合情報傳到他面前不能拒收，只能在自己的回合使用（常用先鎖定再直達黑情報）。試探：面朝下交給一位玩家，他照身份執行牌上指示（抽牌／棄牌／不動作，每張試探指示不同），執行完移除遊戲，只有出牌者與被試探者知道指示。調虎離山：指定一位玩家，本次傳遞情報到他面前不能收，在自己或別人傳遞時使用。破譯：情報傳到面前時先宣告一種顏色再看牌，猜對可以公開情報並抽一張牌，猜錯照常決定收不收。燒毀：棄掉一位玩家面前一張黑情報，任何時候可用（集滿三黑死亡瞬間除外）。識破：抵銷別人打出的一張功能牌，識破也能被識破。截獲：把傳遞中的情報改傳到自己面前，只能在別人的傳遞階段。轉移：把傳到面前的情報改傳給另一位玩家，對方不能拒收。博弈：指定一位玩家，牌庫頂一張公開放他面前當情報，只能在自己的出牌階段。調包：與傳遞中的情報交換並公開展示，傳遞方式不變，被換掉的牌棄掉。權衡：棄掉所有手牌，抽相同數量。增援：抽自己面前黑情報數量＋1 的牌。真偽莫辨：翻開等同存活人數的牌，由出牌者開始輪流一人選一張當情報。功能卡下方都寫有介紹與使用時機。","【潛伏角色 10 名】老鬼（女）：就計被試探／鎖定翻開抽兩張、城府被試探可不照身份選動作、遺志死亡時放最多兩張手牌當情報、大絕犧牲自放一黑抽一張；機密任務死亡時手牌有三張以上紅卡。老槍（男）：就計同老鬼、合謀與人互看身份並可覆蓋對方潛伏角色、大絕攤牌翻開自己與另一人身份；任務三張以上紅情報。閃靈（女）：狙擊翻開燒毀別人面前最多三張情報、大絕點射燒毀場上一張情報；任務親手讓未獲紅／藍情報者死亡。峨嵋峰（男）：截上截翻開視為截獲、計中計別人截獲／調包傳到你面前的情報時抽一張並燒毀他一張情報、大絕謀裏謀截獲後從棄牌選不同顏色當情報；任務三張以上藍情報。老金（男）：棄卒保帥牌被識破翻開抽六選二放回牌庫頂、釜底抽薪獲黑情報時自放一黑並在任意位玩家面前各放一張情報、大絕天衣無縫本回合打的牌直接生效；任務手牌三紅三藍。","黃雀（女）：潛藏伏擊翻開把別人面前一張情報放回牌庫頂、黃雀在後別人死亡時在一人面前放最多兩張黑情報、大絕螳螂捕蟬他人回合指定一人視為被鎖定；任務潛伏與軍情各一人死亡。鋼鐵特工（男）：警覺別人用牌時翻開使該牌無效、掩護獲得情報時覆蓋自己、大絕反擊取得別人的識破並取消其效果；任務手牌四張識破。譯電員（女）：速譯翻開查看傳遞中的情報並抽一張、洞悉有人用破譯／識破時可覆蓋自己、大絕加密本回合傳出的情報不受截獲／調包／轉移／破譯影響；任務三張以上藍情報。黑玫瑰（女）：血染玫瑰翻開指定一人展示牌庫頂兩張，有黑可在他面前放最多三張黑情報、大絕黑色之吻黑手牌當直達且目標視為被鎖定；任務親手讓已獲三張以上紅／藍情報者死亡。浮萍（女）：先機翻開抽別人最多三張手牌他再抽一張、後著死亡時看別人手牌選一張當情報放任意人面前、大絕部屬用後著時先額外看一人手牌；任務成為第二位或以後死亡者。","【公開角色 15 名】刀鋒（男）：亮劍回合開始讓任意位玩家鎖定、嗜血別人死亡抽四分一張、大絕殺意黑手牌當直達；任務潛伏與軍情各一人死亡。戴笠（男）：笑裏藏刀別人收到你傳出的紅／藍情報可在他面前放一黑、運籌帷幄獲得情報抽一張、大絕咄咄逼人別人因你的試探抽／棄牌可在他面前放最多兩黑；任務三張以上藍情報。貝雷帽（男）：換日黑手牌當鎖定、偷天別人收到你傳出的黑情報可拿他面前一張情報入手、大絕逆轉別人收到你傳出的情報把他面前一張紅／藍情報放自己面前；任務手牌三紅三藍。禮服蒙面人（男）：英雄獲黑情報抽三選一放回牌庫頂、救美女性將死亡時翻身份燒毀她所有黑情報、大絕情敵男性死亡取得他所有手牌；任務一位女性宣告勝利。小馬哥（男）：英雄本色獲黑情報抽二可放一黑、大絕殺身成仁第三張黑時先發動英雄本色並先判勝利；任務潛伏與軍情各一人死亡。","柒佰（男）：敏銳他人回合可用鎖定、聯動用鎖定抽三給一人一張、風動宣告勝利選一位女性同勝、大絕變裝直達當鎖定不可識破；任務五張以上紅／藍情報。六姐（女）：拷問試探時抽對方一張手牌、搜取別人死亡看他手牌選一張、大絕嚴刑別人因你的試探抽／棄牌棄掉他所有手牌；任務六張以上任意情報。怪盜九九（男）：陰謀有人收到你傳出的黑情報抽任意人一張手牌、陽謀你收到黑情報看任意人手牌隨機抽一張、大絕詭計自己面前一張紅／藍情報收為手牌；任務手牌十張以上。小白（？）：喬裝同時視為男女、收買給一人四張手牌取得他面前一張情報、大絕出賣棄自己面前兩張紅／藍情報取得別人面前一張情報；任務第一個死亡或潛伏／軍情一方全滅。職業殺手（男）：連擊有人收到你傳出的黑情報抽二可再放一黑、預謀密電當鎖定、大絕冷血本回合任意手牌當鎖定不可識破；任務親手讓另一人成為第二位或以後死亡者。","致命香水（女）：攻守兼備用鎖定／調虎離山抽二選一放回牌庫頂、臨危受命別人死亡前取得他的身份、大絕急中生智自己面前情報當任意功能牌；無機密任務。情報處長（男）：隔牆有耳試探抽二選一放回牌庫頂、偷龍轉鳳情報到面前時與牌庫頂交換、大絕鑿壁偷光先看牌庫頂最多五張選一張交換；任務三張以上紅情報。福爾摩斯（男）：揭露棄一張手牌翻開傳遞中的密電是黑抽二、真相別人用試探時先查看、大絕細節獲黑情報可放一張手牌情報在自己面前；任務三張以上紅情報。蝮蛇（男）：聲東擊西傳遞時覆蓋自己視為調虎離山、彈藥無限沒手牌翻開抽二、大絕合金裝備本回合獲黑不死且結束燒毀本回合的黑情報；任務有人宣告勝利且無人死亡時你勝利。大美女（女）：精明抽牌階段抽三張、愛情自己回合翻身份燒毀場上最多三張黑情報、大絕仇恨棄所有手牌把自己一張黑情報放任意男性面前；任務男性宣告勝利且你的黑情報不超過一張時同勝。","【網站版說明】牌組共 98 張（鎖定／破譯／識破各 10，試探／調虎離山／燒毀／截獲／轉移各 8，博弈／調包／權衡／增援各 6，真偽莫辨 4；顏色紅 34、藍 34、黑 18、紅黑 6、藍黑 6；傳遞照新版比例密電 57、直達 31、文本 10，約 58%／32%／10%），每人起手 3 張。秘密資訊只顯示給本人：身份、蓋著的角色、手牌、試探指示、破譯看到的情報，其他玩家都看不到。AI 會依相同規則出牌、回應與傳遞。"], bluff: ["每輪有一位瞎掰王只知道題目類別、不知道題目本身，其他人都知道。每人依序給一句提示（不能直接寫出題目），瞎掰王要假裝知道混過去。", "提示完投票抓瞎掰王：沒被抓到瞎掰王 +3（投對的人 +1）；被抓到時瞎掰王可從四個選項猜題目，猜中逆轉 +3，猜錯其他人各 +2。每人當一次瞎掰王，總分最高獲勝。"], terra: ["開局先決定要玩幾輪：每位玩家依序打字輸入想玩幾輪（範圍是玩家人數到人數的 6 倍，例如 6 人輸入 6–36 輪），可以在對話框討論後再輸入；AI 會自動給數字。全部輸入後取平均值：與中位數差距超過門檻（玩家人數×2 與中位數×0.75 取較大者）的極端值直接排除再平均，平均四捨五入調整為玩家人數的倍數（每人當起始玩家次數相同），每人數字、被排除的、平均結果都會顯示，房主再開始第 1 輪。每輪翻開一張主題卡，同實體版：卡面有具體主題名、副標與真實照片（照片本身就是作答參考依據），加上 3 個問題——圖板地區題與 2 個數值題（年份／長度距離／數據，兩題必屬不同類）。答案可能不只一個：跨分區主題（河流、沙漠、雨林、湖泊、半島、連接兩地的隧道／橋梁等）列出實際涵蓋的全部圖板地區，任一猜中都算；數值題也可能有另一個可接受答案（量測爭議等），揭曉時全部顯示。出題很靈活：只要能放到圖板上都可以問，例如諾克斯堡的金庫竣工年份與黃金儲備價值、卡卡頌的聖戰年份與每年參訪人次，還有溫度、百分比、重量、速度、造價、流量等。主題卡共 500 張（冷門景點、奇特建築、冷知識、地下世界、節慶習俗、產業職業、交通工程、太空科技、著名景點、自然奇觀、世界紀錄等；沒有單純的國家題與常見動物題），分一級入門到四級大師四種難度，建房時選擇；每輪從該難度真隨機洗牌抽一張卡，同局不重複，重新建房再玩也會優先避開上一局抽過的卡。答案在計分前保密。", "其中 64 張是「世界上最…」超級卡：標題不講名稱（例如「最長的河」「最大的機場（客運量）」「最高的煙囪」），只看照片辨認它是什麼，問題一樣是圖板地區＋數值，答案可能橫跨多個地區（例如最長的河尼羅河流經東非大裂谷、非洲之角、薩赫勒、東撒哈拉，四區都算猜中）；揭曉時才會公布真名。同一個答案的普通卡與超級卡，同一局只會出現一張。", "作答永遠用同一張圖板：上方世界地圖照實體圖板全圖——地形色陸地、藍色海洋、白色虛線分界，陸地是地理分區（阿拉斯加、加拿大、魁北克、美國西岸、洛磯山脈、美國中西部、美國東岸、美國南部、中美洲、圭亞那、安地斯山脈、亞馬遜河流域、巴西、大查科、彭巴草原、巴塔哥尼亞、英國、法國、伊比利亞半島、中歐、東歐、南歐、義大利、斯堪地那維亞、俄羅斯、阿特拉斯山脈、西撒哈拉、東撒哈拉、薩赫勒、上幾內亞、剛果河流域、非洲之角、東非大裂谷、喀拉哈里沙漠、加丹加、南非、馬達加斯加、安那托利亞、阿拉伯半島、波斯、圖蘭低地、哈薩克草原、西西伯利亞、東西伯利亞、戈壁沙漠、西藏高原、遠東、日本、印度半島、中南半島、印度尼西亞群島、澳洲北部、大維多利亞沙漠、西南角、墨累-達令流域、大分水嶺、紐西蘭、南極洲等），海洋也照圖虛線分區（北冰洋、白令海、東北太平洋、西北太平洋、中太平洋、密克羅尼西亞、美拉尼西亞、南太平洋、塔斯曼海、北大西洋、中大西洋、南大西洋、加勒比海、北海／波羅的海、地中海、北印度洋、南印度洋、南極海），名稱全部照圖標在正確位置，點名稱放置；手機看不清時可用地圖上方按鈕分區放大（美洲／歐非／亞洲大洋洲）。下方是三條固定數據線，刻度照實體圖板、固定不隨題目改變：年份線（綠）從西元前 10000、1000、0、500、1000、1250、1500、1700、1800、1850、1900、1950、1980、2000 到 2014 以後；長度／距離線（藍）公分 0、10、50 → 公尺 1、5、10、50、100、500 → 公里 1、5、10、50、100、500、1000、5000、10000 以上（公里／公分自動換算）；數據線（紅）0、5、10、50、100、500 → 千 1、5、10、50、100、500 → 百萬 1、5、10、50、100、500 → 十億 1 以上，依題目單位的數字放置（溫度℃、美元$、公斤、平方公里、百分比%、人次等）。題目不顯示單位，照數值大小放到對應刻度段（例如答案是 1.6 萬平方公里，照換算後的 16000 放到「1 萬–5 萬」段）；揭曉時答案會照原單位寫（約 1.6 萬平方公里）。", "每人一開始有 6 個指示物。輪流一次放一個到圖板對應位置（地區題點地圖上的地區名稱、年份題放年份線、長度題放長度距離線、數據題放數據線；點選只先預覽，圖板下方確認列顯示位置名稱、按「確認放置」才真正放下，可取消或改選其他位置防誤觸；預覽選取時，所選地區的相鄰地區（或數據線的左右相鄰段）會以金色高亮、地圖下方與確認列也會列出相鄰名稱，方便判斷有沒有相鄰，取消或改選會同步更新），可以任意分配在這 3 題上，也可以按「結束本輪放置」保留手裡的指示物（結束後本輪不能再放）。本輪有人放過的位置——圖板地區或數據線刻度段——其他人和自己都不能再放，圖板上會標示被誰佔據；下一輪作答區清空，可以重新放置。全部玩家都結束放置或手裡沒指示物後揭曉計分：正確圖板地區（綠色，多答案全部綠）與所有相鄰位置（金色）、數據線正確段會高亮；猜中得 7 分，選到相鄰地區（照圖板虛線界限，含濱臨的海洋分區）或相鄰刻度段得 3 分。數值答案剛好落在刻度線的數字上時，數字兩邊的格子都是正確答案、各得 7 分，再往外一格相鄰得 3 分（例如年份剛好 1250 年：1000–1250 與 1250–1500 都 7 分，500–1000 與 1500–1700 都 3 分；三條數據線都適用，揭曉時兩格正確段都亮綠色、外側相鄰段亮金色）。同一題去重計分：如果你在同一題已有指示物猜中得 7 分，你放在相鄰位置的指示物就不算 3 分，但那個指示物一樣返回手裡、不進暫置區（圖板上標 ↩0）；數據線同理（正確段 7 分時相鄰段不算 3 分但返回）。兩個指示物都猜中（多答案）則各得 7 分。", "指示物回收：得分的指示物全部拿回手裡（相鄰不計分但返回的也算）；沒得分又沒返回的移到地圖兩側的暫置區（依玩家顏色分列），不能拿來使用、也不站在作答區裡，所以不會擋住下一輪的位置。每輪開始時，每人可以從暫置區拿回 1 個自己的指示物（系統自動處理並寫在紀錄裡）；如果手裡不滿 3 個，再繼續拿回補到 3 個，所以每輪至少有 3 個可用。玩家格會顯示手裡與暫置區的指示物數量。起始玩家每輪輪替，總輪數由開局打字輸入取平均決定，總分最高者獲勝。AI 會依 AI 難度與題目等級猜測與輸入輪數，題目越難越容易猜偏，也會遵守佔據、相鄰與指示物規則。主題卡照片皆為 Wikimedia Commons 的公有領域／CC 授權實拍，每張卡下方標示作者與授權（文字標示、不可點，避免誤按）；地圖國界資料為 Natural Earth（公有領域）。"] };
+var cZ = { splendor: ["寶可夢版璀璨寶石：你是寶可夢訓練家，收集屬性寶石（籌碼中央是屬性圖案：冰＝雪花、水＝水滴、草＝葉子、火＝火焰、岩＝岩石，電金幣＝閃電可當萬用寶石；右下角的數字是數量）、收服寶可夢卡、獲得道館館主認可，先達到 15 分的人觸發最後一輪，分數最高者成為寶可夢大師。", "每回合選一個動作：拿 3 枚不同屬性寶石／拿 2 枚相同屬性（該堆至少剩 4 枚）／保留 1 張寶可夢卡並拿 1 枚電金幣／購買 1 張寶可夢卡。卡片分一至三星：不同花費是不同的寶可夢，一星卡是一階（初始型態）、二星卡是二階（一次進化）、三星卡是三階（最終進化），卡片名字旁邊的屬性圖案就是它提供的折扣屬性，下方深色區是需要的寶石費用。", "買到的卡給你該屬性的永久折扣。回合結束時寶石不能超過 10 枚。折扣達到道館館主的要求時，館主在回合結束自動給你徽章 +3 分（每回合最多一位）。同分時買的卡較少者獲勝。"], trio: ["牌組有 1–12 各三張，手牌已由小到大排好。你的回合一張一張翻牌：可翻任意玩家最小／最大的一張，或中央任意一張。數字都相同就繼續翻，不同就結束回合。", "翻錯（數字不一致）時，翻出的牌留在原來的位置，等所有玩家都按「確認看好了」才蓋回去換下一位（記住位置是關鍵）；湊齊三張相同數字則直接收入，不用再確認。已收入的組別可以點按（或滑鼠移過去）查看需要配合的數字。", "簡單模式：集齊任意三組三重奏獲勝；辛辣模式：集齊兩組相加或相減等於 7 的三重奏獲勝。集齊三張 7 直接獲勝。"], rummikub: ["每人 14 張牌（數字 1–13、四色各兩套，另有 2 張小丑牌可當任何牌）。目標是率先出完手牌。", "牌組有兩種：順子（同色連續數字，如紅 4-5-6）與刻子（同數字不同色，如三張 9），至少 3 張。", "第一次出牌（破冰）不能動桌上的牌，方式在建立房間時選：一種是多組牌合計至少 30 點，另一種是只能出 1 組牌且該組至少 30 點。破冰之後可以任意重組桌面：拆牌組、接牌、換牌，只要結束時每組都合法、且至少打出一張手牌。", "不想或不能出牌就抽一張結束回合。每回合結束後，桌面牌組與手牌會自動排好順序再換下一位。牌池抽完時，手牌點數最少的人獲勝（小丑算 30 點）。"], saboteur: ["每輪秘密分配身份：好矮人要鋪隧道連到藏金礦的目標牌，壞矮人要暗中阻撓。共打三輪，累計金塊最多者獲勝（本網站 3–10 人）。", "你的回合三選一：鋪一張道路牌（開口要與相鄰牌吻合並連回起點；工具壞了不能鋪路）／打一張行動牌（破壞或修復工具、落石移除一段隧道、地圖偷看一個目標）／棄一張牌。然後抽一張補手牌。", "隧道連到目標牌就翻開：是石頭就繼續挖，是金礦好矮人獲勝並分金塊；牌出完還沒挖到，壞矮人獲勝得分。小心：有些道路牌是死路，看起來通暢其實不通。"], catan: ["在六角島上開拓：先蛇形順序各放兩座村莊與道路，第二座村莊給你起始資源。率先達到 10 分獲勝（村莊 1 分、城市 2 分、發展卡勝利點、最長道路與最大軍隊各 2 分）。", "你的回合先擲骰：擲出數字時，數字地形旁的村莊／城市產出資源（城市雙倍）。擲出 7 時手牌超過 7 張的人棄一半，你移動盜賊並搶一位玩家一張資源；盜賊在的地形不產出。", "之後可以自由行動：蓋道路（木材＋磚塊）、村莊（木材＋磚塊＋羊毛＋小麥，不能與其他村莊相鄰）、升級城市（2 小麥＋3 礦石）、買發展卡（羊毛＋小麥＋礦石）。", "交易：與銀行 4 換 1（有港口更便宜：一般港口 3 換 1、專屬港口 2 換 1），也可以向其他玩家提出交易等對方接受。發展卡每回合限打一張，剛買的下回合才能打（騎士可在擲骰前打）。"], abraca: ["一局分很多輪，每輪結算一次積分，跨輪累計先到 8 分獲勝。每輪開始每人 6 ♥ 生命（最大值也是 6），洗混 36 張牌，每人隨機抽取 5 張魔法卡牌，面朝外——不能看自己的牌，可以看其他玩家的牌。此外還要取出一些牌作為「秘密牌」：2 人遊戲有 12 張秘密牌、3 人遊戲有 6 張、4–5 人遊戲有 4 張，其餘是牌堆；畫面最上面會顯示牌堆剩餘與秘密牌剩餘數量。", "你的回合詠唱一個 1–8 號法術：面前有對應石頭就成功施放，可以連鎖再詠唱（編號不能變小）；沒有就出包，扣 1 血（詠唱 1 號失敗擲骰扣 1–3 血），回合結束。回合結束從牌堆補回 5 顆。", "道具介紹（共 36 顆、8 種，編號＝該法術總顆數，越小越強也越險）：1 古代巨龍×1（擲骰，其他人扣 1–3 血）／2 黑暗幽靈×2（其他人扣 1 血、你回 1 血）／3 甜蜜的夢×3（擲骰回 1–3 血）／4 貓頭鷹×4（查看並獲取一張秘密牌，看到的秘密牌會留在你的玩家格裡作為資訊、只有你看得到，本輪若你存活，每張秘密牌多加 1 分）／5 閃電暴風雨×5（上家與下家各扣 1 血）／6 暴風雪×6（上家扣 1 血）／7 火球×7（下家扣 1 血）／8 魔法藥水×8（回 1 血）。上家／下家依遊戲順序：上家是前一位玩家、下家是下一位玩家，行動紀錄也會寫出玩家名字。施法失敗扣 1 血，古代巨龍失敗擲骰扣 1–3 血。對局中把滑鼠移到卡面上（手機點一下卡面）就會顯示該道具介紹。", "一口氣施放完面前所有石頭獨得 3 分；有人生命耗盡，補最後一擊的人得 3 分、其他倖存者 1 分；本輪存活的人，每張秘密牌再 +1 分。若兩人以上同時血量歸零，歸零者該輪都不得分（秘密牌也不計），其他存活者照常計分。"], loveletter: ["每人一張手牌，輪到你先按「摸牌」抽第二張、再打出一張（AI 自動摸牌）。活到最後或牌堆抽完時手牌最大的人贏得該輪，拿到好感標記；先集滿目標標記（2 人 7 枚、3 人 5 枚、4–5 人 4 枚、6 人 3 枚）獲勝。牌組共 16 張：衛兵×5、神父×2、男爵×2、侍女×2、王子×2、國王×1、伯爵夫人×1、公主×1；桌面中央的牌組一覽只顯示每種牌與張數（總張數／未見），功能寫在手牌卡面上，方便推算。玩家格子平均分在左右兩側，打出的牌越多格子自動拉大；選衛兵猜職業時，職業以條列式顯示在手牌區右方（只顯示編號與職業名稱），手牌區高度固定，行動時不會壓縮玩家格。", "1 衛兵：猜一位玩家手牌（不能猜衛兵），猜中他出局。2 神父：偷看一位玩家手牌。3 男爵：與一位玩家比手牌，小的出局。4 侍女：直到下回合不受影響。", "5 王子：指定一位玩家棄牌重抽（可指自己）。6 國王：與一位玩家交換手牌。7 伯爵夫人：同時持有國王或王子時必須打出她。8 公主：打出或棄掉她立刻出局。"], seasalt: ["牌組共 58 張，顏色與張數照實體版（卡面左上角標顏色）：螃蟹 9、帆船 8、魚 7、貝殼 6、游泳者 5、鯊魚 5、章魚 5、美人魚 4（白）、企鵝 3、水手 2、燈塔／魚群／企鵝群／船長各 1。開局先在兩個棄牌堆各翻一張正面牌，牌堆放在中間。你的回合：從中間牌堆抽兩張選一張留下（另一張棄到棄牌堆），或直接拿一個棄牌堆最上面那張。接著可以打出組合牌（每對 1 分）：螃蟹對先選一個棄牌堆、再從那一堆挑一張（只能看選的那堆）、帆船對再來一回合、魚對抽一張、鯊魚＋游泳者偷一位玩家一張手牌。", "收集牌計分：貝殼 1–6 張得 0／2／4／6／8／10 分；章魚 1–5 張得 0／3／6／9／12 分；企鵝 1–3 張得 1／3／5 分；水手 1 張 0 分、2 張 5 分。加分牌：燈塔每張帆船 +1、魚群每張魚 +1、企鵝群每張企鵝 +2、船長每張水手 +3。美人魚每張選一種不同顏色，依該色張數得分（美人魚本身是白色牌，也計入顏色張數），集齊 4 張直接獲勝。", "取牌並處理完效果後，牌面分（手牌＋已打出組合）達 7 分可展示手牌結束本輪，也可繼續玩不結束。喊停（STOP）：立即結束，所有人亮出手牌，各自得自己的牌面分。最後機會（LAST CHANCE）：你先亮出手牌，不再行動，手牌也不再被動；其他玩家依次各進行最後一個回合，仍可取牌和打出組合，但不能再喊停或宣布最後機會（帆船仍讓他們獲得額外回合）；完成最後一回合的人也亮出手牌，已經亮牌的人不能再被游泳者與鯊魚搶牌。", "所有人結束後比較牌面分，這時會用到顏色獎勵：你張數最多的一種顏色有幾張，就獎勵幾分，不需要有美人魚（美人魚得分已計入牌面分）。最後機會賭贏（你的牌面分最高或並列最高）：你得牌面分＋顏色獎勵，其他人只得顏色獎勵；賭輸：你只得顏色獎勵，其他人正常得牌面分。牌堆抽完該輪無人得分。累計先達 40／35／30 分（2／3／4 人）獲勝。"], codenames: ["紅藍兩隊各有一位隊長看得到 25 個詞的真實身份：自己隊的特務、對方特務、路人，還有一名刺客。座位 1、3、5 紅隊，2、4、6 藍隊，座位 1 與 2 是隊長。", "隊長給一個提示詞加數字（例如「水果 3」），提示詞不能是場上的詞。隊員輪流猜詞，最多猜數字＋1 次：猜中自家特務可繼續，猜到路人或對方特務回合結束，猜中刺客立刻落敗。", "先找齊自家所有特務的隊伍獲勝（先手隊 9 個、後手隊 8 個）。AI 隊長會用類別詞提示；你當隊長時，提示用類別詞（動物、水果、交通…）AI 隊員比較聽得懂。"], avalon: ["正義方（梅林、派西維爾、忠臣）要完成 3 次任務；邪惡方（莫甘娜、刺客）要讓 3 次任務失敗，或在正義方完成 3 次任務後刺中梅林逆轉。網站版 5–10 人。", "梅林看得到邪惡方是誰，但不能暴露；派西維爾看得到梅林與莫甘娜兩人，分不清誰是誰；邪惡方互相認識。", "每輪隊長挑選隊員出任務，全員投票同意才出發（連續否決 5 次邪惡方直接獲勝）。隊員秘密打成功／失敗牌，正義方只能打成功；只要有一張失敗，任務就失敗。"], onuw: ["每人一張角色牌，中央還有 3 張。夜晚依序行動：狼人確認同伴（獨狼可偷看一張中央牌）、預言家查看一位玩家或中央兩張、強盜與人換牌並查看、搗蛋鬼交換兩位玩家的牌、失眠者查看自己最後的牌。", "天亮後依序投票，票數最高的人被處決（平票一起死）。有狼人被處決村民陣營獲勝；狼人逃過處決則狼人獲勝。若場上根本沒有狼人，必須無人死亡村民才贏。注意：你的最終身份可能已被換掉！"], werewolf: ["網站版 6–12 人：狼人（6–7 人 2 隻、8–10 人 3 隻、11–12 人 4 隻）、預言家、女巫與村民。夜晚狼人襲擊一人，預言家查驗一位玩家是狼還是好人，女巫可用解藥救人或毒藥毒人（各一瓶）。", "白天公布死者後全員投票放逐一人（平票無人出局）。狼人全滅好人獲勝；狼人數量不少於好人時狼人獲勝。"], carcassonne: ["輪流抽一塊版塊放到版圖上，邊緣必須吻合：城堡接城堡、道路接道路、田野接田野。放下後可派一個米寶佔領這塊版塊上的城堡、道路或修道院（已被佔領的不能再派），米寶共 7 個。", "城堡完成（沒有缺口）每塊 2 分、盾牌再 +2；道路完成每塊 1 分；修道院被 8 塊版塊包圍得 9 分。得分後米寶回到手上。版塊用完結算未完成的：城堡每塊 1 分、道路每塊 1 分、修道院依周圍版塊數得分。佔領人數多者得分，平手都得分。"], bohnanza: ["手牌順序不能重排！你的回合必須種下最前面那張豆子到豆田（同種豆才能種同一田，否則要先收成那塊田），可選擇再種第二張。接著翻開 2 張交易牌，其他玩家依序可拿走種下，剩下的你可種下或棄掉，最後抽 3 張補到手牌後面。", "收成時依豆子種類與數量換金幣（例如咖啡豆 4 張 1 金幣、12 張 4 金幣）。只有 1 張的豆田不能在另一田有更多豆子時收成。花 3 金幣可買第三塊豆田。牌堆洗牌兩輪後結束，金幣最多者獲勝。"], citadels: ["每輪秘密挑選一個角色，依編號順序行動：1 刺客暗殺一個角色、2 盜賊偷一個角色的金幣、3 魔法師換手牌、4 國王拿皇冠、5 主教建築免疫拆毀、6 商人多拿金幣、7 建築師多抽牌可蓋 3 棟、8 軍閥可付費拆建築。國王／主教／商人／軍閥還依對應顏色建築拿金幣。", "行動時先領收入（2 金幣或抽 2 選 1 張建築牌），再蓋建築（同名不能重複）。有人蓋滿 7 棟就觸發結算：建築分數加總，五種顏色齊全 +3，率先蓋滿 +4、其他蓋滿者 +2。"], drawguess: ["每題一位畫家看到題目後畫出來（不能寫字），其他人依序看圖猜題目，畫面會顯示類別。第一個猜中的得 3 分、之後猜中得 2 分，每有人猜中畫家得 1 分。共進行人數兩倍的題數，總分最高獲勝。AI 畫家會畫簡筆圖，AI 猜題者依圖案與類別猜測。"], telestrations: ["每人拿到一個詞，畫給下一位猜；猜完的人再把猜到的詞畫給下一位，一路傳到最後。揭曉時若最後猜中原詞，出題者與最後猜中者各 +2，中途猜中原詞的人 +1。傳遞過程中只能看到上一棒的圖或詞。"], exploding: ["輪流行動：可以打出功能牌（跳過、攻擊讓下家連續行動 2 回合、恩惠要一張牌、洗牌、預見未來看牌堆頂 3 張），或打出一對相同的貓偷一位玩家一張牌，最後抽一張牌結束回合。", "抽到爆炸貓時若有拆除卡可化解，並決定把爆炸貓塞回牌堆哪個位置；沒有拆除卡就出局。活到最後的人獲勝。本網站版不含「否決」牌。"], tiki: ["9 隻堤基疊成塔，每人秘密拿到 3 隻目標堤基。輪流打出手牌：把一隻堤基上移 1／2／3 格、下移 1 格，或推倒（移除）最底層的堤基。", "只剩 3 隻堤基或手牌打完時結算：你的目標堤基在第 1／2／3 名分別得 4／3／2 分。共打 3 輪，總分最高獲勝。"], sanguosha: ["開局先選角：主公先選、其餘依序從 5 名候選武將中自選一位（不可重複，身份保密）。武將池共 58 名，含標準版與風、火、林、山、一將成名擴充；角色卡面顯示勢力、體力與全部技能，標「簡化」的技能在本網站未完整實作（例如判定、拼點類），其餘技能實際生效。", "身份：主公（公開）、忠臣保護主公、反賊殺主公、內奸活到最後。每位武將有專屬技能。回合流程：摸 2 張、出牌、棄牌到體力上限。每回合限用一張【殺】（張飛與諸葛連弩除外），【殺】的距離依座位計算，武器與馬可改變距離。", "【閃】抵消【殺】、【桃】回復體力或救瀕死的人。錦囊：決鬥、南蠻入侵、萬箭齊發、無中生有、過河拆橋、順手牽羊、桃園結義。擊殺反賊摸 3 張；主公誤殺忠臣棄掉所有牌。主公陣亡反賊獲勝（內奸是唯一倖存者時內奸獲勝）；反賊與內奸全滅主公忠臣獲勝。"], message: ["《風聲》是隱藏身份的情報傳遞遊戲，網站版 2–7 人。潛伏與軍情是兩個情報組織，醬油是被捲入的第三方。身份保密：2 人潛伏／軍情各 1，3 人各 1 名，4 人潛伏／軍情各 1、醬油 2，5 人潛伏／軍情各 2、醬油 1，6 人各 2 名，7 人潛伏／軍情各 2、醬油 3。","【選角】每人發 2 張角色卡選 1 張，角色牌直接放在你的玩家格裡。右上角有盾牌的是隱藏角色：一開始蓋著，其他玩家不知道你選了什麼角色、也不知道性別，等到發動技能需要翻開時才會翻開；公開角色在全員選好後翻開。卡面左邊「密」是機密任務。技能分覆蓋技（紅、蓋著時發動、多半要翻開角色）、公開技（藍）與大絕（黃、整場一次），全部實際生效：你的玩家格角色框裡每個技能名稱就是按鈕，時機到會亮金框，點下去若需要目標會亮起玩家格／手牌／面前情報引導你點選，可取消；標「自動」的是被動／觸發技能，條件到自動生效；時機未到或次數用完會變暗，滑鼠停留可看原因與技能說明。自己面朝下的隱藏角色只有你看得到技能鈕，點發動才翻開；他人面朝下不顯示技能名稱。少數次要選擇（抽牌後選牌放回、死亡觸發選牌等）由網站自動決定，歷程會寫明。","【勝負與死亡】潛伏只要有一位隊員面前集齊 3 張紅情報，全陣營獲勝；軍情集齊 3 張藍情報獲勝；醬油達成自己角色卡上的機密任務獲勝（卡面左邊「密」，例如集三張紅情報、手牌集齊四張識破、親手讓某人死亡、有人宣告勝利時攔截等，逐名判定；致命香水沒有機密任務，醬油時靠臨危受命換身份或獨活）。非醬油不看機密任務。面前集滿 3 張黑情報立即死亡：棄掉所有手牌並公開身份與角色，集滿三黑的瞬間不能用燒毀救人；若同時達成勝利與死亡，先判定死亡。情報只有收下放在面前才算，手上有黑牌不用擔心。","【一張牌兩種用法】每張牌同時是功能牌與情報：牌名與下方介紹是功能，底部色帶是情報顏色，右上角是傳遞方式。顏色分紅、藍、黑，半紅半黑與半藍半黑的雙色情報兩種顏色都算（例如紅黑同時算一張紅與一張黑）。當情報傳遞時只看顏色與傳遞方式；當功能牌使用時只看牌名效果。例外是公開文本：只能當情報傳遞，不能當功能牌打出。","【回合流程】輪到你先抽 2 張牌。回合分傳遞階段與出牌階段，兩者沒有先後順序：可以先出功能牌再傳情報，也可以傳完再出。傳遞階段必須從手牌選恰好 1 張當情報傳出，不能多也不能少；功能牌可以出很多張、也可以一張都不出，手牌沒有上限。操作：點一張手牌只看那張牌現在能做的動作；點兩下手牌打出功能（需要目標時再點亮起的玩家格或面前情報）；要傳情報先按指示列的「傳遞情報」，按鈕亮起後再點要傳的牌，直達再點一位玩家格。角色牌在玩家格裡，滑鼠移上去浮現角色全部資訊、移開才消失（點一下可固定，點外面或 ✕ 關閉；手機點一下看），蓋著的角色別人看不到。桌面右邊（手機在桌面下方）有遊戲歷程與聊天框，歷程只記公開事件（傳遞、出功能牌、收拒情報、死亡公開等），面朝下情報與手牌等秘密不會寫進去。","【三種傳遞】直達：面朝下直接放指定玩家面前，對方可以收下翻開放面前，也可以拒收——拒收就退回給出牌者強制收下並公開。密電：面朝下逆時針放下一位玩家面前，他收下就翻開，拒收就繼續逆時針傳給下一位；所有人都拒收、傳回出牌者面前時，出牌者強制收下公開。文本：面朝上公開放下一位面前，收下放面前，拒收繼續傳，繞回出牌者強制收下。","【回應與中斷】功能牌打出後，系統依序問其他玩家要不要用識破抵銷（識破也能被識破，後發先至結算，連鎖奇偶決定原牌是否生效；被識破的功能牌進棄牌堆不觸發效果，試探被識破也進棄牌堆、不移出遊戲）或燒毀黑情報；情報傳遞途中依序問每一位玩家要不要出功能卡（截獲、調包、調虎離山、燒毀；鎖定只能自己回合出牌階段打，傳遞中不能補打，柒佰【敏銳】等角色技能另有規定者除外），只要有人出卡就重新問一輪，直到所有人都不出牌，才由情報面前的人決定收不收；不想出牌按指示列的「不使用牌」。被鎖定的人情報到面前不能拒收、不能轉移；被調虎離山的人本次傳遞必須拒收；同時受兩者影響時鎖定優先。燒毀可以在這些詢問時機與回合結束前使用（網站版在詢問時機出牌），但集滿三黑即死的瞬間來不及用。","【功能牌一覽・自己回合出牌階段】鎖定（12 張）：挑選一位玩家，本回合情報傳到他面前不能拒收。試探（18 張）：面朝下交給一位玩家，只有出牌者與對方看內容，對方照真實陣營執行牌上指令，用完移出遊戲，歷程只記公開動作。博弈（8 張）：挑選一位玩家，牌庫頂一張翻開放他面前當情報，立即判定死亡／勝利。權衡（8 張）：把自己所有手牌丟進棄牌堆，再抽回一樣數量（只剩這張時抽 0 張不卡死）。增援（5 張）：抽自己面前黑情報數量＋1 的牌，雙色含黑也算。真偽莫辨（2 張）：依存活人數從牌庫頂拿相同張數洗混，從自己開始逆時針每人盲抽一張直接成為面前情報，逐人判定死亡／勝利。","【功能牌一覽・情報傳遞過程中】截獲（8 張）：只能在別人的回合，把傳遞中的情報改送到自己面前；自己拒收則接續原本路線傳遞，且不能對同一張情報重複截獲。調包（9 張）：用這張替換傳遞中的情報，原牌進棄牌堆，替換牌面朝上公開傳遞、路徑不變。轉移（9 張）：情報剛傳到你面前時改傳給另一位玩家，對方不得拒收，轉移後不再被截獲／調包。調虎離山（6 張）：挑選一位玩家，這回合情報傳到他面前必須拒收，同時被鎖定以鎖定優先。破譯（8 張）：情報傳到自己面前時先喊一種顏色再偷看，猜中（雙色中一色即算）可公開並抽一張，之後再決定收不收；已面朝上公開的情報不能破譯。","【功能牌一覽・特殊時機】識破（14 張）：任何玩家打出功能牌時使用，讓該功能牌完全失效進棄牌堆，識破也能抵銷識破。燒毀（6 張）：隨時可用（網站版在詢問時機），棄掉任一位玩家面前已收下的一張黑情報，雙色含黑也算；集滿三黑即死時來不及用。公開文本（6 張）：在自己要傳情報的階段打出，強制以文本面朝上傳出，只能當情報傳遞、不能當功能牌打出；卡面公開印出三陣營指令，作為傳遞情報被成功接收時接收者照真實陣營執行並寫入歷程，拒收續傳、被調包換掉都不觸發，繞回傳出者被迫接收也照樣判定，死亡／勝利先結算。功能卡下方都寫有介紹與使用時機。","【試探／公開文本 6 款式配比】兩者共用同一套款式：試探 18 張每款 3 張，公開文本 6 張每款 1 張。款式 1：潛伏抽 2 張、軍情棄 1 張、醬油棄 1 張（3 張）。款式 2：潛伏抽 2 張、軍情棄 1 張、醬油亮出底牌否則棄 1 張（3 張）。款式 3：潛伏棄 1 張、軍情抽 2 張、醬油棄 1 張（3 張）。款式 4：潛伏棄 1 張、軍情抽 2 張、醬油亮出底牌否則棄 1 張（3 張）。款式 5：潛伏棄 1 張、軍情棄 1 張、醬油抽 2 張（3 張）。款式 6：潛伏亮出底牌否則棄 1 張、軍情亮出底牌否則棄 1 張、醬油抽 2 張（3 張）。「亮出底牌」可選擇公開自己的身份給全員看（身份在玩家格公開顯示並寫入歷程），或改棄 1 張手牌；沒有手牌可棄時只能亮出，身份早已公開則直接亮出不浪費手牌。AI 原則上棄牌保身份、無手牌才亮出。試探款式只有出牌者與被試探者可看，其他人只看到公開動作（抽 2／棄 1／亮出底牌）；公開文本款式印在卡面全員可見。","【潛伏角色 10 名】老鬼（女）：就計被試探／鎖定翻開抽兩張、城府被試探可不照身份選動作、遺志死亡時放最多兩張手牌當情報、大絕犧牲自放一黑抽一張；機密任務死亡時手牌有三張以上紅卡。老槍（男）：就計同老鬼、合謀與人互看身份並可覆蓋對方潛伏角色、大絕攤牌翻開自己與另一人身份；任務三張以上紅情報。閃靈（女）：狙擊翻開燒毀別人面前最多三張情報、大絕點射燒毀場上一張情報；任務親手讓未獲紅／藍情報者死亡。峨嵋峰（男）：截上截翻開視為截獲、計中計別人截獲／調包傳到你面前的情報時抽一張並燒毀他一張情報、大絕謀裏謀截獲後從棄牌選不同顏色當情報；任務三張以上藍情報。老金（男）：棄卒保帥牌被識破翻開抽六選二放回牌庫頂、釜底抽薪獲黑情報時自放一黑並在任意位玩家面前各放一張情報、大絕天衣無縫本回合打的牌直接生效；任務手牌三紅三藍。","黃雀（女）：潛藏伏擊翻開把別人面前一張情報放回牌庫頂、黃雀在後別人死亡時在一人面前放最多兩張黑情報、大絕螳螂捕蟬他人回合指定一人視為被鎖定；任務潛伏與軍情各一人死亡。鋼鐵特工（男）：警覺別人用牌時翻開使該牌無效、掩護獲得情報時覆蓋自己、大絕反擊取得別人的識破並取消其效果；任務手牌四張識破。譯電員（女）：速譯翻開查看傳遞中的情報並抽一張、洞悉有人用破譯／識破時可覆蓋自己、大絕加密本回合傳出的情報不受截獲／調包／轉移／破譯影響；任務三張以上藍情報。黑玫瑰（女）：血染玫瑰翻開指定一人展示牌庫頂兩張，有黑可在他面前放最多三張黑情報、大絕黑色之吻黑手牌當直達且目標視為被鎖定；任務親手讓已獲三張以上紅／藍情報者死亡。浮萍（女）：先機翻開抽別人最多三張手牌他再抽一張、後著死亡時看別人手牌選一張當情報放任意人面前、大絕部屬用後著時先額外看一人手牌；任務成為第二位或以後死亡者。","【公開角色 15 名】刀鋒（男）：亮劍回合開始讓任意位玩家鎖定、嗜血別人死亡抽四分一張、大絕殺意黑手牌當直達；任務潛伏與軍情各一人死亡。戴笠（男）：笑裏藏刀別人收到你傳出的紅／藍情報可在他面前放一黑、運籌帷幄獲得情報抽一張、大絕咄咄逼人別人因你的試探抽／棄牌可在他面前放最多兩黑；任務三張以上藍情報。貝雷帽（男）：換日黑手牌當鎖定、偷天別人收到你傳出的黑情報可拿他面前一張情報入手、大絕逆轉別人收到你傳出的情報把他面前一張紅／藍情報放自己面前；任務手牌三紅三藍。禮服蒙面人（男）：英雄獲黑情報抽三選一放回牌庫頂、救美女性將死亡時翻身份燒毀她所有黑情報、大絕情敵男性死亡取得他所有手牌；任務一位女性宣告勝利。小馬哥（男）：英雄本色獲黑情報抽二可放一黑、大絕殺身成仁第三張黑時先發動英雄本色並先判勝利；任務潛伏與軍情各一人死亡。","柒佰（男）：敏銳他人回合可用鎖定、聯動用鎖定抽三給一人一張、風動宣告勝利選一位女性同勝、大絕變裝直達當鎖定不可識破；任務五張以上紅／藍情報。六姐（女）：拷問試探時抽對方一張手牌、搜取別人死亡看他手牌選一張、大絕嚴刑別人因你的試探抽／棄牌棄掉他所有手牌；任務六張以上任意情報。怪盜九九（男）：陰謀有人收到你傳出的黑情報抽任意人一張手牌、陽謀你收到黑情報看任意人手牌隨機抽一張、大絕詭計自己面前一張紅／藍情報收為手牌；任務手牌十張以上。小白（？）：喬裝同時視為男女、收買給一人四張手牌取得他面前一張情報、大絕出賣棄自己面前兩張紅／藍情報取得別人面前一張情報；任務第一個死亡或潛伏／軍情一方全滅。職業殺手（男）：連擊有人收到你傳出的黑情報抽二可再放一黑、預謀密電當鎖定、大絕冷血本回合任意手牌當鎖定不可識破；任務親手讓另一人成為第二位或以後死亡者。","致命香水（女）：攻守兼備用鎖定／調虎離山抽二選一放回牌庫頂、臨危受命別人死亡前取得他的身份、大絕急中生智自己面前情報當任意功能牌；無機密任務。情報處長（男）：隔牆有耳試探抽二選一放回牌庫頂、偷龍轉鳳情報到面前時與牌庫頂交換、大絕鑿壁偷光先看牌庫頂最多五張選一張交換；任務三張以上紅情報。福爾摩斯（男）：揭露棄一張手牌翻開傳遞中的密電是黑抽二、真相別人用試探時先查看、大絕細節獲黑情報可放一張手牌情報在自己面前；任務三張以上紅情報。蝮蛇（男）：聲東擊西傳遞時覆蓋自己視為調虎離山、彈藥無限沒手牌翻開抽二、大絕合金裝備本回合獲黑不死且結束燒毀本回合的黑情報；任務有人宣告勝利且無人死亡時你勝利。大美女（女）：精明抽牌階段抽三張、愛情自己回合翻身份燒毀場上最多三張黑情報、大絕仇恨棄所有手牌把自己一張黑情報放任意男性面前；任務男性宣告勝利且你的黑情報不超過一張時同勝。","【網站版說明】牌組共 119 張（試探 18、識破 14、鎖定 12、轉移 9、調包 9、截獲 8、破譯 8、權衡 8、博弈 8、調虎離山 6、燒毀 6、增援 5、公開文本 6、真偽莫辨 2；顏色純藍 28、純紅 28、純黑 39、藍黑 12、紅黑 12；傳遞密電 42、直達 54、文本 23，每種功能固定一種傳遞方式：試探／截獲／破譯／權衡為密電，識破／鎖定／調包／博弈／燒毀／增援為直達，轉移／調虎離山／公開文本／真偽莫辨為文本），每人起手 3 張。秘密資訊只顯示給本人：身份、蓋著的角色、手牌、試探指示、破譯看到的情報，其他玩家都看不到。AI 會依相同規則出牌、回應與傳遞。"], bluff: ["每輪有一位瞎掰王只知道題目類別、不知道題目本身，其他人都知道。每人依序給一句提示（不能直接寫出題目），瞎掰王要假裝知道混過去。", "提示完投票抓瞎掰王：沒被抓到瞎掰王 +3（投對的人 +1）；被抓到時瞎掰王可從四個選項猜題目，猜中逆轉 +3，猜錯其他人各 +2。每人當一次瞎掰王，總分最高獲勝。"], terra: ["開局先決定要玩幾輪：每位玩家依序打字輸入想玩幾輪（範圍是玩家人數到人數的 6 倍，例如 6 人輸入 6–36 輪），可以在對話框討論後再輸入；AI 會自動給數字。全部輸入後取平均值：與中位數差距超過門檻（玩家人數×2 與中位數×0.75 取較大者）的極端值直接排除再平均，平均四捨五入調整為玩家人數的倍數（每人當起始玩家次數相同），每人數字、被排除的、平均結果都會顯示，房主再開始第 1 輪。每輪翻開一張主題卡，同實體版：卡面有具體主題名、副標與真實照片（照片本身就是作答參考依據），加上 3 個問題——圖板地區題與 2 個數值題（年份／長度距離／數據，兩題必屬不同類）。答案可能不只一個：跨分區主題（河流、沙漠、雨林、湖泊、半島、連接兩地的隧道／橋梁等）列出實際涵蓋的全部圖板地區，任一猜中都算；數值題也可能有另一個可接受答案（量測爭議等），揭曉時全部顯示。出題很靈活：只要能放到圖板上都可以問，例如諾克斯堡的金庫竣工年份與黃金儲備價值、卡卡頌的聖戰年份與每年參訪人次，還有溫度、百分比、重量、速度、造價、流量等。主題卡共 500 張（冷門景點、奇特建築、冷知識、地下世界、節慶習俗、產業職業、交通工程、太空科技、著名景點、自然奇觀、世界紀錄等；沒有單純的國家題與常見動物題），分一級入門到四級大師四種難度，建房時選擇；每輪從該難度真隨機洗牌抽一張卡，同局不重複，重新建房再玩也會優先避開上一局抽過的卡。答案在計分前保密。", "其中 64 張是「世界上最…」超級卡：標題不講名稱（例如「最長的河」「最大的機場（客運量）」「最高的煙囪」），只看照片辨認它是什麼，問題一樣是圖板地區＋數值，答案可能橫跨多個地區（例如最長的河尼羅河流經東非大裂谷、非洲之角、薩赫勒、東撒哈拉，四區都算猜中）；揭曉時才會公布真名。同一個答案的普通卡與超級卡，同一局只會出現一張。", "作答永遠用同一張圖板：上方世界地圖照實體圖板全圖——地形色陸地、藍色海洋、白色虛線分界，陸地是地理分區（阿拉斯加、加拿大、魁北克、美國西岸、洛磯山脈、美國中西部、美國東岸、美國南部、中美洲、圭亞那、安地斯山脈、亞馬遜河流域、巴西、大查科、彭巴草原、巴塔哥尼亞、英國、法國、伊比利亞半島、中歐、東歐、南歐、義大利、斯堪地那維亞、俄羅斯、阿特拉斯山脈、西撒哈拉、東撒哈拉、薩赫勒、上幾內亞、剛果河流域、非洲之角、東非大裂谷、喀拉哈里沙漠、加丹加、南非、馬達加斯加、安那托利亞、阿拉伯半島、波斯、圖蘭低地、哈薩克草原、西西伯利亞、東西伯利亞、戈壁沙漠、西藏高原、遠東、日本、印度半島、中南半島、印度尼西亞群島、澳洲北部、大維多利亞沙漠、西南角、墨累-達令流域、大分水嶺、紐西蘭、南極洲等），海洋也照圖虛線分區（北冰洋、白令海、東北太平洋、西北太平洋、中太平洋、密克羅尼西亞、美拉尼西亞、南太平洋、塔斯曼海、北大西洋、中大西洋、南大西洋、加勒比海、北海／波羅的海、地中海、北印度洋、南印度洋、南極海），名稱全部照圖標在正確位置，點名稱放置；手機看不清時可用地圖上方按鈕分區放大（美洲／歐非／亞洲大洋洲）。下方是三條固定數據線，刻度照實體圖板、固定不隨題目改變：年份線（綠）從西元前 10000、1000、0、500、1000、1250、1500、1700、1800、1850、1900、1950、1980、2000 到 2014 以後；長度／距離線（藍）公分 0、10、50 → 公尺 1、5、10、50、100、500 → 公里 1、5、10、50、100、500、1000、5000、10000 以上（公里／公分自動換算）；數據線（紅）0、5、10、50、100、500 → 千 1、5、10、50、100、500 → 百萬 1、5、10、50、100、500 → 十億 1 以上，依題目單位的數字放置（溫度℃、美元$、公斤、平方公里、百分比%、人次等）。題目不顯示單位，照數值大小放到對應刻度段（例如答案是 1.6 萬平方公里，照換算後的 16000 放到「1 萬–5 萬」段）；揭曉時答案會照原單位寫（約 1.6 萬平方公里）。", "每人一開始有 6 個指示物。輪流一次放一個到圖板對應位置（地區題點地圖上的地區名稱、年份題放年份線、長度題放長度距離線、數據題放數據線；點選只先預覽，圖板下方確認列顯示位置名稱、按「確認放置」才真正放下，可取消或改選其他位置防誤觸；預覽選取時，所選地區的相鄰地區（或數據線的左右相鄰段）會以金色高亮、地圖下方與確認列也會列出相鄰名稱，方便判斷有沒有相鄰，取消或改選會同步更新），可以任意分配在這 3 題上，也可以按「結束本輪放置」保留手裡的指示物（結束後本輪不能再放）。本輪有人放過的位置——圖板地區或數據線刻度段——其他人和自己都不能再放，圖板上會標示被誰佔據；下一輪作答區清空，可以重新放置。全部玩家都結束放置或手裡沒指示物後揭曉計分：正確圖板地區（綠色，多答案全部綠）與所有相鄰位置（金色）、數據線正確段會高亮；猜中得 7 分，選到相鄰地區（照圖板虛線界限，含濱臨的海洋分區）或相鄰刻度段得 3 分。數值答案剛好落在刻度線的數字上時，數字兩邊的格子都是正確答案、各得 7 分，再往外一格相鄰得 3 分（例如年份剛好 1250 年：1000–1250 與 1250–1500 都 7 分，500–1000 與 1500–1700 都 3 分；三條數據線都適用，揭曉時兩格正確段都亮綠色、外側相鄰段亮金色）。同一題去重計分：如果你在同一題已有指示物猜中得 7 分，你放在相鄰位置的指示物就不算 3 分，但那個指示物一樣返回手裡、不進暫置區（圖板上標 ↩0）；數據線同理（正確段 7 分時相鄰段不算 3 分但返回）。兩個指示物都猜中（多答案）則各得 7 分。", "指示物回收：得分的指示物全部拿回手裡（相鄰不計分但返回的也算）；沒得分又沒返回的移到地圖兩側的暫置區（依玩家顏色分列），不能拿來使用、也不站在作答區裡，所以不會擋住下一輪的位置。每輪開始時，每人可以從暫置區拿回 1 個自己的指示物（系統自動處理並寫在紀錄裡）；如果手裡不滿 3 個，再繼續拿回補到 3 個，所以每輪至少有 3 個可用。玩家格會顯示手裡與暫置區的指示物數量。起始玩家每輪輪替，總輪數由開局打字輸入取平均決定，總分最高者獲勝。AI 會依 AI 難度與題目等級猜測與輸入輪數，題目越難越容易猜偏，也會遵守佔據、相鄰與指示物規則。主題卡照片皆為 Wikimedia Commons 的公有領域／CC 授權實拍，每張卡下方標示作者與授權（文字標示、不可點，避免誤按）；地圖國界資料為 Natural Earth（公有領域）。"] };
 function dZ({ game: e, rkMeldMode: t, onClose: n }) { return d("div", { className: "fixed inset-0 z-40 flex items-end justify-center bg-black/70 p-3 backdrop-blur-sm sm:items-center", role: "dialog", "aria-modal": "true", "aria-label": `${Ia[e]}規則`, onClick: n, children: b("div", { className: "panel pop-in max-h-[85vh] w-full max-w-lg overflow-y-auto rounded-3xl p-6", onClick: (a) => a.stopPropagation(), children: [b("div", { className: "flex items-center justify-between", children: [b("h2", { className: "font-display text-2xl font-black", children: [Ia[e], "規則"] }), d("button", { type: "button", onClick: n, "aria-label": "關閉規則", className: "btn-plain h-9 w-9 rounded-full font-black", children: "✕" })] }), e === "rummikub" && b("p", { className: "panel-inset mt-3 rounded-2xl px-3.5 py-2.5 text-sm font-black", children: ["這間房的破冰方式：", t === "single" ? "單組 30 點（只能出 1 組牌，該組至少 30 點）" : "多組合計 30 點（可以出多組牌，合計至少 30 點）"] }), d("div", { className: "mt-3 space-y-3 text-[15px] leading-relaxed", children: cZ[e].map((a, r) => d("p", { children: a }, r)) })] }) }); }
 function NC(e, t) { let n = { diamond: 0, sapphire: 0, emerald: 0, ruby: 0, onyx: 0, gold: 0 }, a = {}, r = 0; for (let i of zn) {
     let o = Math.max(0, t.cost[i] - e.bonuses[i]), s = Math.min(o, e.tokens[i]);
@@ -16356,9 +16598,9 @@ function RailSeat({ room, seat, player, extraPlayer, targetable, onTarget, burnC
                                     ? `linear-gradient(90deg, ${c.colors[0] === "紅" ? "#b3273a" : "#2456a6"} 50%, #2a2622 50%)`
                                     : c.colors[0] === "紅" ? "#b3273a" : c.colors[0] === "藍" ? "#2456a6" : "#2a2622",
                             };
-                            const chipBody = (_jsxs(_Fragment, { children: [_jsx("span", { className: "truncate", children: c.func }), _jsx("span", { className: "flex-none rounded-sm bg-[#c0394b] px-0.5 text-[8px] leading-tight font-black text-white ring-1 ring-black/40", children: c.delivery })] }));
+                            const chipBody = (_jsxs(_Fragment, { children: [_jsx("span", { className: "truncate", children: c.func === "公開文本" && c.publicStyle !== undefined ? `公開文本・款式${c.publicStyle + 1}` : c.func }), _jsx("span", { className: "flex-none rounded-sm bg-[#c0394b] px-0.5 text-[8px] leading-tight font-black text-white ring-1 ring-black/40", children: c.delivery })] }));
                             const chipCls = "flex items-center justify-between gap-1 rounded px-1.5 py-0.5 text-[10px] font-black text-white";
-                            return burnCardIds?.has(c.id) ? (_jsx("button", { type: "button", className: `${chipCls} msg-targetable w-full cursor-pointer text-left`, style: chipStyle, "aria-label": `燒毀${room.seats[seat]?.name}面前的【${c.func}】`, onClick: (e) => { e.stopPropagation(); onBurn?.(c.id); }, children: chipBody }, c.id)) : (_jsx("span", { className: chipCls, style: chipStyle, role: "img", "aria-label": `${c.func}，${c.colors.join("")}情報，${c.delivery}`, children: chipBody }, c.id));
+                            return burnCardIds?.has(c.id) ? (_jsx("button", { type: "button", className: `${chipCls} msg-targetable w-full cursor-pointer text-left`, style: chipStyle, "aria-label": `燒毀${room.seats[seat]?.name}面前的【${c.func}${c.publicStyle !== undefined ? `・款式${c.publicStyle + 1}` : ""}】`, onClick: (e) => { e.stopPropagation(); onBurn?.(c.id); }, children: chipBody }, c.id)) : (_jsx("span", { className: chipCls, style: chipStyle, role: "img", "aria-label": `${c.func}${c.probe ? `，潛伏${c.probe["潛伏"]}、軍情${c.probe["軍情"]}、醬油${c.probe["醬油"]}` : ""}，${c.colors.join("")}情報，${c.delivery}`, children: chipBody }, c.id));
                         }) })), player.handCount > 0 && !extraPlayer && (_jsxs("span", { className: "block font-bold", children: ["\u624B\u724C ", player.handCount, " \u5F35"] }))] }), isMessage && char && showChar && (_jsx("div", { 
                 // hover 顯示時整層不接收滑鼠事件，滑鼠才不會被覆蓋層搶走；
                 // 點按固定時才攔截點擊（點外面關閉、資訊框可捲動）。
@@ -16416,7 +16658,7 @@ function GenericBoard({ room, onMove, busy }) {
     const endTurnOpt = msgOpts.find((o) => o.move.type === "msgEndTurn");
     const drawOneOpt = msgOpts.find((o) => o.move.type === "msgDrawOne");
     const skillOpts = msgOpts.filter((o) => o.move.type === "msgSkill");
-    const probePlainOpts = msgOpts.filter((o) => o.move.type === "msgProbeAct" && optArgs(o).cardId === undefined);
+    const probePlainOpts = msgOpts.filter((o) => (o.move.type === "msgProbeAct" || o.move.type === "msgPublicDiscard") && optArgs(o).cardId === undefined);
     const canTransmit = msgOpts.some((o) => o.move.type === "msgTransmit");
     const selectedCard = (myMsgHand ?? []).find((c) => c.id === msgSelectedId) ?? null;
     const pendingOpts = !msgPending
@@ -16503,7 +16745,7 @@ function GenericBoard({ room, onMove, busy }) {
             setMsgPending({ kind: "func", cardId: card.id });
             return;
         }
-        const probeDiscard = cardOpts(card.id, "msgProbeAct")[0];
+        const probeDiscard = cardOpts(card.id, "msgProbeAct")[0] ?? cardOpts(card.id, "msgPublicDiscard")[0];
         if (probeDiscard)
             execMsg(probeDiscard);
     };
@@ -16558,7 +16800,7 @@ function GenericBoard({ room, onMove, busy }) {
         && pendingOpts.some((o) => optArgs(o).targetCardId !== undefined);
     const selectedFuncOpts = selectedCard ? cardOpts(selectedCard.id, "msgFunc") : [];
     const selectedTransmitOpts = selectedCard ? cardOpts(selectedCard.id, "msgTransmit") : [];
-    const selectedProbeOpts = selectedCard ? cardOpts(selectedCard.id, "msgProbeAct") : [];
+    const selectedProbeOpts = selectedCard ? [...cardOpts(selectedCard.id, "msgProbeAct"), ...cardOpts(selectedCard.id, "msgPublicDiscard")] : [];
     const selectedNeedsTarget = selectedFuncOpts.some((o) => {
         const a = optArgs(o);
         return a.target !== undefined || a.guess !== undefined || a.targetCardId !== undefined;
@@ -16599,7 +16841,7 @@ function GenericBoard({ room, onMove, busy }) {
                                                         execMsg(opts[0]);
                                                     else
                                                         setMsgPending({ ...msgPending, func: f });
-                                                }, className: "btn-gold rounded-full px-3 py-1 text-xs font-black disabled:opacity-50", children: ["\u7576\u3010", f, "\u3011"] }, f))), _jsx("button", { type: "button", onClick: () => setMsgPending(null), className: "btn-outline rounded-full px-3 py-0.5 text-xs font-black", children: "\u53D6\u6D88\u6280\u80FD" })] })), probePlainOpts.map((o, i) => (_jsx("button", { type: "button", disabled: busy, onClick: () => execMsg(o), className: "btn-gold rounded-full px-4 py-1.5 text-sm font-black disabled:opacity-50", children: o.label.replace(/^照試探牌指示：?/, "") }, i))), drawOneOpt && (_jsx("button", { type: "button", disabled: busy, onClick: () => execMsg(drawOneOpt), className: "btn-gold rounded-full px-4 py-1.5 text-sm font-black disabled:opacity-50", children: "\u62BD\u4E00\u5F35\u724C" })), endTurnOpt && (_jsx("button", { type: "button", disabled: busy, onClick: () => execMsg(endTurnOpt), className: "btn-gold rounded-full px-4 py-1.5 text-sm font-black disabled:opacity-50", children: "\u7D50\u675F\u56DE\u5408" }))] }), msgTransmitMode && !msgPending && (_jsx("p", { className: "mt-1 text-center text-xs font-black text-[#f0d47c]", role: "status", children: "\u50B3\u905E\u60C5\u5831\u5DF2\u4EAE\u8D77\uFF1A\u9EDE\u4E00\u5F35\u624B\u724C\u50B3\u51FA" })), selectedCard && (_jsxs("div", { className: "mt-1.5 flex flex-wrap items-center justify-center gap-1.5 text-center", "aria-label": "\u6240\u9078\u5361\u7247\u7684\u52D5\u4F5C", children: [_jsx("span", { className: "text-xs font-black text-[#fff6dd]", role: "status", children: msgPending?.kind === "transmit"
+                                                }, className: "btn-gold rounded-full px-3 py-1 text-xs font-black disabled:opacity-50", children: ["\u7576\u3010", f, "\u3011"] }, f))), _jsx("button", { type: "button", onClick: () => setMsgPending(null), className: "btn-outline rounded-full px-3 py-0.5 text-xs font-black", children: "\u53D6\u6D88\u6280\u80FD" })] })), probePlainOpts.map((o, i) => (_jsx("button", { type: "button", disabled: busy, onClick: () => execMsg(o), className: "btn-gold rounded-full px-4 py-1.5 text-sm font-black disabled:opacity-50", children: o.label.replace(/^照(試探牌|公開文本)指示：?/, "") }, i))), drawOneOpt && (_jsx("button", { type: "button", disabled: busy, onClick: () => execMsg(drawOneOpt), className: "btn-gold rounded-full px-4 py-1.5 text-sm font-black disabled:opacity-50", children: "\u62BD\u4E00\u5F35\u724C" })), endTurnOpt && (_jsx("button", { type: "button", disabled: busy, onClick: () => execMsg(endTurnOpt), className: "btn-gold rounded-full px-4 py-1.5 text-sm font-black disabled:opacity-50", children: "\u7D50\u675F\u56DE\u5408" }))] }), msgTransmitMode && !msgPending && (_jsx("p", { className: "mt-1 text-center text-xs font-black text-[#f0d47c]", role: "status", children: "\u50B3\u905E\u60C5\u5831\u5DF2\u4EAE\u8D77\uFF1A\u9EDE\u4E00\u5F35\u624B\u724C\u50B3\u51FA" })), selectedCard && (_jsxs("div", { className: "mt-1.5 flex flex-wrap items-center justify-center gap-1.5 text-center", "aria-label": "\u6240\u9078\u5361\u7247\u7684\u52D5\u4F5C", children: [_jsx("span", { className: "text-xs font-black text-[#fff6dd]", role: "status", children: msgPending?.kind === "transmit"
                                             ? `【${selectedCard.func}】點一位亮起的玩家格，面朝下放他面前；他拒收就退回你面前變你的情報`
                                             : msgPending && isBurnPending
                                                 ? `【${selectedCard.func}】點一張亮起的面前情報燒掉`
