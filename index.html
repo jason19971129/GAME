@@ -18430,8 +18430,8 @@ function MsgCardView({ card, selected, onClick, small, detailed, table }) {
         ]
       }),
       /* @__PURE__ */ _jsxs("span", {
-        className: `block text-left text-white ${detailed ? "px-2 py-1.5" : "px-1.5 py-1"}`,
-        style: { background: band },
+        className: `block text-left text-[#1f1a12] ${detailed ? "px-2 py-1.5" : "px-1.5 py-1"}`,
+        style: { background: "#ffffff", borderTop: `4px solid ${MSG_COLOR_HEX[card.colors[0]] ?? "#2a2622"}` },
         children: [
           small && card.probe ? /* @__PURE__ */ _jsxs("span", {
             className: "block text-[8px] leading-tight font-black",
@@ -18454,12 +18454,12 @@ function MsgCardView({ card, selected, onClick, small, detailed, table }) {
                 children: info.desc
               }),
               detailed && card.probe && /* @__PURE__ */ _jsx("span", {
-                className: "mt-1 block space-y-0.5 rounded bg-black/40 px-1.5 py-1 text-[10px] leading-tight font-black",
+                className: "mt-1 block space-y-0.5 rounded bg-black/10 px-1.5 py-1 text-[10px] leading-tight font-black text-[#1f1a12]",
                 children: ["潛伏", "軍情", "醬油"].map((id) => /* @__PURE__ */ _jsxs("span", {
                   className: "flex items-center gap-1",
                   children: [
                     /* @__PURE__ */ _jsx("span", {
-                      className: "h-2 w-2 flex-none rounded-full ring-1 ring-white/70",
+                      className: "h-2 w-2 flex-none rounded-full ring-1 ring-black/30",
                       style: { background: id === "潛伏" ? "#e05260" : id === "軍情" ? "#5b8fe0" : "#69b96f" },
                       "aria-hidden": true
                     }),
@@ -18470,11 +18470,11 @@ function MsgCardView({ card, selected, onClick, small, detailed, table }) {
                 }, id))
               }),
               /* @__PURE__ */ _jsx("span", {
-                className: `mt-0.5 block leading-tight font-black text-white/85 ${detailed ? "text-[9px]" : "text-[8px]"}`,
+                className: `mt-0.5 block leading-tight font-black text-[#5a4f3a] ${detailed ? "text-[9px]" : "text-[8px]"}`,
                 children: info.timing
               }),
               !detailed && card.probe && card.func !== "公開文本" && /* @__PURE__ */ _jsxs("span", {
-                className: "mt-0.5 block rounded bg-black/35 px-1 py-0.5 text-[8px] leading-tight font-bold",
+                className: "mt-0.5 block rounded bg-black/10 px-1 py-0.5 text-[8px] leading-tight font-bold text-[#1f1a12]",
                 children: [
                   "潛伏：",
                   card.probe["潛伏"],
