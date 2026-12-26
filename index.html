@@ -9035,7 +9035,7 @@ function nw(e, t) { if (!e.g)
     default: return {};
 } }
 function aw(e) { return e.g?.banner ?? null; }
-var Kn = [{ name: "曹操", faction: "魏", hp: 4, pack: "標準版", skills: [["奸雄", "受到傷害後摸一張牌", "jianxiong"], ["護駕", "主公技：需要【閃】時可由魏勢力角色代打", null]] }, { name: "司馬懿", faction: "魏", hp: 3, pack: "標準版", skills: [["反饋", "受到傷害後獲得傷害來源一張手牌", "fankui"], ["鬼才", "判定牌生效前可用手牌替換", null]] }, { name: "夏侯惇", faction: "魏", hp: 4, pack: "標準版", skills: [["剛烈", "受到傷害後摸一張牌（簡化判定）", "damageDraw1"]] }, { name: "張遼", faction: "魏", hp: 4, pack: "標準版", skills: [["突襲", "摸牌階段少摸一張，改為獲得一名其他角色一張手牌（自動選手牌最多者）", "tuxi"]] }, { name: "許褚", faction: "魏", hp: 4, pack: "標準版", skills: [["裸衣", "你的【殺】傷害 +1（簡化：每回合自動發動）", "shaPlus"]] }, { name: "郭嘉", faction: "魏", hp: 3, pack: "標準版", skills: [["天妒", "判定牌生效後獲得之", null], ["遺計", "受到傷害後摸兩張牌", "damageDraw2"]] }, { name: "甄姬", faction: "魏", hp: 3, pack: "標準版", skills: [["傾國", "黑色手牌可當【閃】使用", "qingguo"], ["洛神", "回合開始時判定，黑色則摸一張並可重複（自動判定）", "luoshen"]] }, { name: "夏侯淵", faction: "魏", hp: 4, pack: "風擴充", skills: [["神速", "跳過判定／摸牌或棄裝備，視為使用一張無距離限制的", null]] }, { name: "徐晃", faction: "魏", hp: 4, pack: "林擴充", skills: [["斷糧", "黑色基本牌或裝備牌可當【兵糧寸斷】", null]] }, { name: "曹仁", faction: "魏", hp: 4, pack: "風擴充", skills: [["據守", "回合結束時摸一張牌（簡化翻面）", "drawEnd"]] }, { name: "典韋", faction: "魏", hp: 4, pack: "山擴充", skills: [["強襲", "出牌階段限一次：失去 1 點體力，對攻擊範圍內一名角色造成 1 點傷害", "qiangxi"]] }, { name: "荀彧", faction: "魏", hp: 3, pack: "山擴充", skills: [["驅虎", "與一名角色拼點，贏則其對另一人造成傷害", null], ["節命", "受到傷害後摸兩張牌（簡化）", "damageDraw2"]] }, { name: "曹丕", faction: "魏", hp: 3, pack: "山擴充", skills: [["行殤", "獲得死亡角色的牌", null], ["放逐", "受到傷害後摸一張牌（簡化翻面）", "damageDraw1"]] }, { name: "劉備", faction: "蜀", hp: 4, pack: "標準版", skills: [["仁德", "出牌階段可給出任意張手牌，給出第 2 張時回復 1 點體力", "rende"], ["激將", "主公技：需要【殺】時可由蜀勢力角色代打", null]] }, { name: "關羽", faction: "蜀", hp: 4, pack: "標準版", skills: [["武聖", "紅色牌可當【殺】使用", "wusheng"]] }, { name: "張飛", faction: "蜀", hp: 4, pack: "標準版", skills: [["咆哮", "使用【殺】無次數限制", "paoxiao"]] }, { name: "諸葛亮", faction: "蜀", hp: 3, pack: "標準版", skills: [["觀星", "回合結束時摸一張牌（簡化觀星）", "drawEnd"], ["空城", "沒有手牌時不能成為【殺】的目標", "kongcheng"]] }, { name: "趙雲", faction: "蜀", hp: 4, pack: "標準版", skills: [["龍膽", "【殺】可當【閃】、【閃】可當【殺】", "longdan"]] }, { name: "馬超", faction: "蜀", hp: 4, pack: "標準版", skills: [["馬術", "計算與其他角色的距離 -1", "mashu"], ["鐵騎", "你的【殺】需要兩張【閃】才能抵消（簡化判定）", "tieji"]] }, { name: "黃月英", faction: "蜀", hp: 3, pack: "標準版", skills: [["集智", "使用錦囊牌時摸一張牌", "jizhi"], ["奇才", "使用錦囊牌無距離限制", "qicai"]] }, { name: "黃忠", faction: "蜀", hp: 4, pack: "風擴充", skills: [["烈弓", "你的【殺】傷害 +1（簡化條件）", "shaPlus"]] }, { name: "魏延", faction: "蜀", hp: 4, pack: "風擴充", skills: [["狂骨", "對距離 1 以內的角色造成傷害後回復 1 點體力（簡化距離）", "kuanggu"]] }, { name: "龐統", faction: "蜀", hp: 3, pack: "火擴充", skills: [["連環", "梅花手牌可當【鐵索連環】", null], ["涅槃", "瀕死時可棄掉所有牌，回復至 3 點體力並摸三張（限一次，自動發動）", "niepan"]] }, { name: "臥龍諸葛亮", faction: "蜀", hp: 3, pack: "火擴充", skills: [["八陣", "未裝備防具時視為裝備【八卦陣】", "bazhen"], ["火計", "紅色手牌可當【火攻】", null], ["看破", "黑色手牌可當【無懈可擊】", null]] }, { name: "孟獲", faction: "蜀", hp: 4, pack: "林擴充", skills: [["禍首", "【南蠻入侵】對你無效", "huoshou"], ["再起", "回合結束時摸一張牌（簡化判定回血）", "drawEnd"]] }, { name: "祝融", faction: "蜀", hp: 4, pack: "林擴充", skills: [["巨象", "【南蠻入侵】對你無效", "huoshou"], ["烈刃", "使用【殺】造成傷害後摸一張牌（簡化拼點）", "shaHitDraw"]] }, { name: "姜維", faction: "蜀", hp: 4, pack: "山擴充", skills: [["挑釁", "指定一名角色對你使用，否則棄其一張牌", null], ["志繼", "回合結束時摸一張牌（簡化覺醒）", "drawEnd"]] }, { name: "劉禪", faction: "蜀", hp: 3, pack: "山擴充", skills: [["享樂", "其他角色對你使用【殺】需棄一張基本牌", null], ["放權", "回合結束時摸一張牌（簡化）", "drawEnd"]] }, { name: "孫權", faction: "吳", hp: 4, pack: "標準版", skills: [["制衡", "每回合可棄一張牌摸一張牌", "zhiheng"], ["救援", "主公技：吳勢力角色對你使用【桃】時額外回復 1 點", null]] }, { name: "甘寧", faction: "吳", hp: 4, pack: "標準版", skills: [["奇襲", "黑色牌可當【過河拆橋】使用", "guose"]] }, { name: "呂蒙", faction: "吳", hp: 4, pack: "標準版", skills: [["克己", "回合結束時摸一張牌（簡化棄牌上限）", "drawEnd"]] }, { name: "黃蓋", faction: "吳", hp: 4, pack: "標準版", skills: [["苦肉", "出牌階段可失去 1 點體力，摸兩張牌", "kurou"]] }, { name: "周瑜", faction: "吳", hp: 3, pack: "標準版", skills: [["英姿", "摸牌階段多摸一張牌", "draw3"], ["反間", "令一名角色猜花色並獲得你一張手牌", null]] }, { name: "大喬", faction: "吳", hp: 3, pack: "標準版", skills: [["國色", "黑色牌可當【過河拆橋】使用（簡化樂不思蜀）", "guose"], ["流離", "成為【殺】的目標時可轉移給攻擊範圍內的另一人", null]] }, { name: "陸遜", faction: "吳", hp: 3, pack: "標準版", skills: [["謙遜", "不能成為【順手牽羊】的目標", "qianxun"], ["連營", "失去最後一張手牌時摸一張牌", "lianying"]] }, { name: "孫尚香", faction: "吳", hp: 3, pack: "標準版", skills: [["結姻", "棄兩張手牌令自己與一名男性角色各回復 1 點", null], ["梟姬", "失去裝備區的牌時摸兩張牌", "xiaoji"]] }, { name: "孫堅", faction: "吳", hp: 4, pack: "風擴充", skills: [["英魂", "受傷時回合開始多摸一張牌（簡化）", "yinghun"]] }, { name: "孫策", faction: "吳", hp: 4, pack: "山擴充", skills: [["激昂", "使用【殺】或【決鬥】時摸一張牌", "jiang"], ["魂姿", "體力 1 點時獲得英姿與英魂", null], ["制霸", "主公技：與吳勢力角色拼點", null]] }, { name: "小喬", faction: "吳", hp: 3, pack: "風擴充", skills: [["天香", "受到傷害時可棄紅桃牌轉移傷害", null], ["紅顏", "黑桃牌視為紅桃牌", null]] }, { name: "太史慈", faction: "吳", hp: 4, pack: "火擴充", skills: [["天義", "拼點贏則【殺】無距離限制且可多指定目標", null]] }, { name: "周泰", faction: "吳", hp: 4, pack: "火擴充", skills: [["不屈", "首次受到致命傷害時保留 1 點體力（簡化判定）", "buqu"]] }, { name: "魯肅", faction: "吳", hp: 3, pack: "林擴充", skills: [["好施", "摸牌階段多摸兩張牌（簡化分牌）", "draw4"], ["締盟", "棄牌令兩名角色交換手牌", null]] }, { name: "張昭張紘", faction: "吳", hp: 3, pack: "山擴充", skills: [["直諫", "將手牌裝備牌置入他人裝備區並摸一張", null], ["固政", "其他角色棄牌階段結束時獲得其一張棄牌", null]] }, { name: "華佗", faction: "群", hp: 3, pack: "標準版", skills: [["青囊", "每回合可棄一張手牌，令一名角色回復 1 點體力", "qingnang"], ["急救", "紅色牌可當【桃】救人", "jijiu"]] }, { name: "呂布", faction: "群", hp: 4, pack: "標準版", skills: [["無雙", "你的【殺】需要兩張【閃】、【決鬥】需要兩張【殺】才能抵消（簡化決鬥）", "wushuang"]] }, { name: "貂蟬", faction: "群", hp: 3, pack: "標準版", skills: [["離間", "每回合可棄一張牌，令兩名其他角色【決鬥】", "lijian"], ["閉月", "回合結束時摸一張牌", "biyue"]] }, { name: "袁紹", faction: "群", hp: 4, pack: "火擴充", skills: [["亂擊", "兩張同花色手牌可當【萬箭齊發】", null], ["血裔", "主公技：手牌上限依群勢力人數增加", null]] }, { name: "顏良文醜", faction: "群", hp: 4, pack: "火擴充", skills: [["雙雄", "摸牌階段多摸一張牌（簡化判定）", "draw3"]] }, { name: "董卓", faction: "群", hp: 8, pack: "林擴充", skills: [["酒池", "黑桃手牌可當【酒】", null], ["肉林", "與女性角色互【殺】需兩張【閃】", null], ["崩壞", "回合結束時若體力最高失去 1 點", null], ["暴虐", "造成傷害後摸一張牌（簡化判定）", "shaHitDraw"]] }, { name: "賈詡", faction: "群", hp: 3, pack: "林擴充", skills: [["完殺", "你的回合只有你能救瀕死角色", null], ["亂武", "限定技：令所有其他角色對最近者使用【殺】", null], ["帷幕", "黑色錦囊牌對你無效", "weimu"]] }, { name: "龐德", faction: "群", hp: 4, pack: "火擴充", skills: [["馬術", "計算與其他角色的距離 -1", "mashu"], ["猛進", "【殺】被【閃】抵消時可棄目標一張牌", null]] }, { name: "張角", faction: "群", hp: 3, pack: "風擴充", skills: [["雷擊", "使用【閃】或八卦判定後可判定造成雷電傷害", null], ["鬼道", "判定牌生效前可用黑色牌替換", null], ["黃天", "主公技：群勢力角色可給你【閃】或【閃電】", null]] }, { name: "于吉", faction: "群", hp: 3, pack: "風擴充", skills: [["蠱惑", "扣置手牌宣稱基本牌或錦囊牌，其他角色可質疑", null]] }, { name: "左慈", faction: "群", hp: 3, pack: "山擴充", skills: [["化身", "獲得兩張武將牌並擁有其技能", null], ["新生", "受到傷害後獲得一張新的化身牌", null]] }, { name: "蔡文姬", faction: "群", hp: 3, pack: "山擴充", skills: [["悲歌", "一名角色受到的傷害後可棄牌令其判定", null], ["斷腸", "殺死你的角色失去所有技能", null]] }, { name: "馬騰", faction: "群", hp: 4, pack: "一將成名", skills: [["馬術", "計算與其他角色的距離 -1", "mashu"], ["雄異", "首回合摸牌階段多摸兩張牌（簡化限定技）", "xiongyi"]] }, { name: "孔融", faction: "群", hp: 3, pack: "一將成名", skills: [["名士", "受到傷害時來源需棄一張牌", null], ["禮讓", "牌被棄置時可改為交給一名其他角色", null]] }, { name: "袁術", faction: "群", hp: 4, pack: "一將成名", skills: [["庸肆", "摸牌階段多摸一張牌（簡化勢力數）", "draw3"], ["偽帝", "擁有主公技", null]] }], Al = [{ name: "老鬼", kind: "潛伏角色", gender: "女", color: "#452a6e", code: null, skills: [["覆蓋技", "就計", "被試探或鎖定時翻開角色抽兩張牌，先於該效果結算"], ["公開技", "城府", "被試探時可以不照自己的身份，任選試探牌上的一個動作"], ["公開技", "遺志", "死亡時可把手牌最多兩張當情報放到一位玩家面前"], ["大絕", "犧牲", "在自己面前放一張黑情報再抽一張牌，之後才結算是否死亡"]], mission: "死亡時展示手牌，其中有三張以上紅色卡牌" }, { name: "老槍", kind: "潛伏角色", gender: "男", color: "#1f6f5e", code: null, skills: [["覆蓋技", "就計", "被試探或鎖定時翻開角色抽兩張牌，先於該效果結算"], ["公開技", "合謀", "覆蓋自己的角色並與一位玩家互看身份；若對方是未覆蓋的潛伏角色，可在自己面前放一張黑情報並把對方角色覆蓋"], ["大絕", "攤牌", "同時翻開自己與另一位玩家的身份牌"]], mission: "獲得三張以上紅情報" }, { name: "閃靈", kind: "潛伏角色", gender: "女", color: "#2f6fd0", code: null, skills: [["覆蓋技", "狙擊", "翻開角色，燒毀另一位玩家面前最多三張情報"], ["大絕", "點射", "燒毀場上一張情報"]], mission: "親手讓一位尚未獲得紅／藍情報的玩家死亡" }, { name: "峨嵋峰", kind: "潛伏角色", gender: "男", color: "#3a4a3a", code: "interceptFree", skills: [["覆蓋技", "截上截", "情報傳遞時翻開角色，視為使用一張截獲（網站版生效，整場一次，翻開後角色公開）", !0], ["公開技", "計中計", "別人對傳到你面前的情報用截獲或調包時，你抽一張牌並燒毀該玩家面前一張情報"], ["大絕", "謀裏謀", "截獲並收到情報後，從棄牌堆選一張不同顏色的牌當自己的情報"]], mission: "獲得三張以上藍情報" }, { name: "老金", kind: "潛伏角色", gender: "男", color: "#8a6a1f", code: null, skills: [["覆蓋技", "棄卒保帥", "你的牌被識破時翻開角色，抽六張牌再選兩張以任意順序放回牌庫頂"], ["公開技", "釜底抽薪", "獲得黑情報時，可在自己面前放一張黑情報、在任意位玩家面前各放一張情報，並覆蓋自己的角色"], ["大絕", "天衣無縫", "本回合你打出的所有牌直接生效、不能被回應"]], mission: "手牌集滿三張紅色卡牌與三張藍色卡牌" }, { name: "黃雀", kind: "潛伏角色", gender: "女", color: "#b8912a", code: null, skills: [["覆蓋技", "潛藏伏擊", "翻開角色，把另一位玩家面前一張情報放回牌庫頂"], ["公開技", "黃雀在後", "另一位玩家死亡時，可在一位玩家面前放最多兩張黑情報"], ["大絕", "螳螂捕蟬", "在他人回合指定一位玩家，視為被鎖定"]], mission: "一位潛伏玩家與一位軍情玩家死亡" }, { name: "鋼鐵特工", kind: "潛伏角色", gender: "男", color: "#333333", code: null, skills: [["覆蓋技", "警覺", "玩家使用卡牌時翻開角色，讓該牌效果無效"], ["公開技", "掩護", "你獲得情報時覆蓋自己的角色"], ["大絕", "反擊", "別人使用識破時，取得那張識破並取消它的效果"]], mission: "手牌集齊四張識破" }, { name: "譯電員", kind: "潛伏角色", gender: "女", color: "#2e5e6e", code: "peekFree", skills: [["覆蓋技", "速譯", "情報傳到面前時翻開角色，查看情報並抽一張牌（網站版生效，整場一次，翻開後角色公開）", !0], ["公開技", "洞悉", "有人使用破譯或識破時，你可以覆蓋自己的角色"], ["大絕", "加密", "本回合你傳出的情報不受截獲、調包、轉移、破譯牌影響"]], mission: "獲得三張以上藍情報" }, { name: "黑玫瑰", kind: "潛伏角色", gender: "女", color: "#a62b5e", code: null, skills: [["覆蓋技", "血染玫瑰", "翻開角色指定一位玩家，展示牌庫頂兩張牌放在中央；有黑牌可從自己手牌在他面前放最多三張黑情報，否則最多一張；結算後展示牌進棄牌堆"], ["大絕", "黑色之吻", "自己回合把一張黑手牌當直達使用，目標視為被成功鎖定"]], mission: "親手讓一位已獲得三張以上紅／藍情報的玩家死亡" }, { name: "浮萍", kind: "潛伏角色", gender: "女", color: "#1f9d63", code: null, skills: [["覆蓋技", "先機", "翻開角色，抽取另一位玩家最多三張手牌，該玩家再抽一張牌"], ["公開技", "後著", "死亡時查看另一位玩家手牌，選一張當情報放到任意一位玩家面前"], ["大絕", "部屬", "使用後著時，先額外查看任意一位玩家的手牌"]], mission: "成為第二位或以後死亡的玩家" }, { name: "刀鋒", kind: "公開角色", gender: "男", color: "#6e2a2a", code: null, skills: [["公開技", "亮劍", "你的回合開始時，可讓任意位玩家處於鎖定狀態"], ["公開技", "嗜血", "另一位玩家死亡時抽四張牌，選一張手牌分給任意一位玩家"], ["大絕", "殺意", "自己回合把任意一張黑手牌當直達使用"]], mission: "一位潛伏玩家與一位軍情玩家死亡" }, { name: "戴笠", kind: "公開角色", gender: "男", color: "#452a6e", code: null, skills: [["公開技", "笑裏藏刀", "別人收到你傳出的紅或藍情報時，可在他面前放一張黑情報"], ["公開技", "運籌帷幄", "你獲得情報時可以抽一張牌"], ["大絕", "咄咄逼人", "一位玩家因你的試探抽牌或棄牌時，可在他面前放最多兩張黑情報"]], mission: "獲得三張以上藍情報" }, { name: "貝雷帽", kind: "公開角色", gender: "男", color: "#3a4a3a", code: null, skills: [["公開技", "換日", "你的黑色手牌可以當鎖定使用"], ["公開技", "偷天", "一位玩家收到你傳出的黑情報時，可把他面前任意一張情報加入手牌"], ["大絕", "逆轉", "一位玩家收到你傳出的情報時，把他面前一張紅或藍情報放到自己面前"]], mission: "手牌集滿三張紅色卡牌與三張藍色卡牌" }, { name: "禮服蒙面人", kind: "公開角色", gender: "男", color: "#22223a", code: null, skills: [["公開技", "英雄", "獲得黑情報時抽三張牌，選一張放回牌庫頂"], ["公開技", "救美", "一位女性將宣告死亡時，翻開你的身份並燒毀她面前所有黑情報救她"], ["大絕", "情敵", "一位男性死亡時取得他的所有手牌"]], mission: "一位女性宣告勝利（場上無女性時改為自己獨活）" }, { name: "小馬哥", kind: "公開角色", gender: "男", color: "#7c3aed", code: null, skills: [["公開技", "英雄本色", "獲得黑情報時抽兩張牌，可在一位玩家面前放一張黑情報"], ["大絕", "殺身成仁", "獲得第三張黑情報時先發動英雄本色，並先檢查勝利再結算死亡"]], mission: "一位潛伏玩家與一位軍情玩家死亡" }, { name: "柒佰", kind: "公開角色", gender: "男", color: "#c0394b", code: null, skills: [["公開技", "敏銳", "可以在他人回合使用鎖定牌"], ["公開技", "聯動", "使用鎖定時抽三張牌，分給另一位玩家一張手牌"], ["公開技", "風動", "你宣告勝利時選擇一位女性一同勝利"], ["大絕", "變裝", "把任意一張直達當鎖定使用，且不能被識破"]], mission: "獲得五張以上紅／藍情報" }, { name: "六姐", kind: "公開角色", gender: "女", color: "#a62b42", code: "probeSteal", skills: [["公開技", "拷問", "你試探一位玩家時，抽取他一張手牌（網站版生效）", !0], ["公開技", "搜取", "一位玩家死亡時查看他的手牌，可選一張加入手牌或當情報"], ["大絕", "嚴刑", "一位玩家因你的試探抽牌或棄牌時，棄掉他的所有手牌"]], mission: "獲得六張以上任意情報" }, { name: "怪盜九九", kind: "公開角色", gender: "男", color: "#2e5e6e", code: null, skills: [["公開技", "陰謀", "一位玩家收到你傳出的黑情報時，抽取任意一位玩家一張手牌"], ["公開技", "陽謀", "你收到傳出的黑情報時，查看任意一位玩家手牌並隨機抽一張"], ["大絕", "詭計", "把自己面前一張紅或藍情報收為手牌"]], mission: "手牌達到十張以上" }, { name: "小白", kind: "公開角色", gender: "？", color: "#8e6a2f", code: null, skills: [["公開技", "喬裝", "同時視為男性與女性"], ["公開技", "收買", "把四張手牌交給一位玩家，取得他面前任意一張情報；手牌夠可多次使用"], ["大絕", "出賣", "棄掉自己面前兩張紅或藍情報，取得另一位玩家面前任意一張情報"]], mission: "你第一個死亡，或潛伏／軍情其中一方全滅" }, { name: "職業殺手", kind: "公開角色", gender: "男", color: "#1a1a1a", code: null, skills: [["公開技", "連擊", "一位玩家收到你傳出的黑情報時，你抽兩張牌並可在他面前放一張黑情報"], ["公開技", "預謀", "你的密電都可以當鎖定使用"], ["大絕", "冷血", "本回合任意手牌可當鎖定使用，且不能被識破"]], mission: "親手讓另一位玩家成為第二位或以後死亡的玩家" }, { name: "致命香水", kind: "公開角色", gender: "女", color: "#c05a9e", code: null, skills: [["公開技", "攻守兼備", "使用鎖定或調虎離山時抽兩張牌，選一張手牌放回牌庫頂"], ["公開技", "臨危受命", "另一位玩家死亡、翻開身份前，可把自己的身份移出遊戲並取得他的身份"], ["大絕", "急中生智", "把自己面前任意一張情報當任意一張功能牌打出"]], mission: "無" }, { name: "情報處長", kind: "公開角色", gender: "男", color: "#2f6fd0", code: "probeDraw", skills: [["公開技", "隔牆有耳", "試探一位玩家時抽兩張牌，選一張放回牌庫頂（網站版簡化生效：試探後抽一張牌）", !0], ["公開技", "偷龍轉鳳", "情報傳到你面前時，可把它與牌庫頂第一張牌交換"], ["大絕", "鑿壁偷光", "使用偷龍轉鳳時，先看牌庫頂最多五張再選一張交換"]], mission: "獲得三張以上紅情報" }, { name: "福爾摩斯", kind: "公開角色", gender: "男", color: "#5e4420", code: null, skills: [["公開技", "揭露", "情報傳遞時棄一張手牌，翻開一張傳遞中的密電；若是黑情報抽兩張牌"], ["公開技", "真相", "一位玩家使用試探時，你可以先查看那張試探"], ["大絕", "細節", "獲得黑情報時，可從手牌放任意一張情報在自己面前"]], mission: "獲得三張以上紅情報" }, { name: "蝮蛇", kind: "公開角色", gender: "男", color: "#1f6f5e", code: null, skills: [["公開技", "聲東擊西", "情報傳遞時覆蓋自己的角色，視為使用調虎離山"], ["公開技", "彈藥無限", "沒有手牌時翻開自己的角色，抽兩張牌"], ["大絕", "合金裝備", "本回合獲得黑情報不會死亡，回合結束燒毀本回合獲得的所有黑情報"]], mission: "一位玩家宣告勝利且無人死亡時，你勝利並使該宣告無效" }, { name: "大美女", kind: "公開角色", gender: "女", color: "#e07b1f", code: "drawExtra", skills: [["公開技", "精明", "你的抽牌階段改為抽三張牌（網站版生效）", !0], ["公開技", "愛情", "你的回合翻開身份，燒毀場上最多三張黑情報"], ["大絕", "仇恨", "棄掉所有手牌，把自己一張黑情報放到任意一位男性面前"]], mission: "一位男性宣告勝利、且你獲得的黑情報不超過一張時一同獲勝" }];
+var Kn = [{ name: "曹操", faction: "魏", hp: 4, pack: "標準版", skills: [["奸雄", "受到傷害後摸一張牌", "jianxiong"], ["護駕", "主公技：需要【閃】時可由魏勢力角色代打", null]] }, { name: "司馬懿", faction: "魏", hp: 3, pack: "標準版", skills: [["反饋", "受到傷害後獲得傷害來源一張手牌", "fankui"], ["鬼才", "判定牌生效前可用手牌替換", null]] }, { name: "夏侯惇", faction: "魏", hp: 4, pack: "標準版", skills: [["剛烈", "受到傷害後摸一張牌（簡化判定）", "damageDraw1"]] }, { name: "張遼", faction: "魏", hp: 4, pack: "標準版", skills: [["突襲", "摸牌階段少摸一張，改為獲得一名其他角色一張手牌（自動選手牌最多者）", "tuxi"]] }, { name: "許褚", faction: "魏", hp: 4, pack: "標準版", skills: [["裸衣", "你的【殺】傷害 +1（簡化：每回合自動發動）", "shaPlus"]] }, { name: "郭嘉", faction: "魏", hp: 3, pack: "標準版", skills: [["天妒", "判定牌生效後獲得之", null], ["遺計", "受到傷害後摸兩張牌", "damageDraw2"]] }, { name: "甄姬", faction: "魏", hp: 3, pack: "標準版", skills: [["傾國", "黑色手牌可當【閃】使用", "qingguo"], ["洛神", "回合開始時判定，黑色則摸一張並可重複（自動判定）", "luoshen"]] }, { name: "夏侯淵", faction: "魏", hp: 4, pack: "風擴充", skills: [["神速", "跳過判定／摸牌或棄裝備，視為使用一張無距離限制的", null]] }, { name: "徐晃", faction: "魏", hp: 4, pack: "林擴充", skills: [["斷糧", "黑色基本牌或裝備牌可當【兵糧寸斷】", null]] }, { name: "曹仁", faction: "魏", hp: 4, pack: "風擴充", skills: [["據守", "回合結束時摸一張牌（簡化翻面）", "drawEnd"]] }, { name: "典韋", faction: "魏", hp: 4, pack: "山擴充", skills: [["強襲", "出牌階段限一次：失去 1 點體力，對攻擊範圍內一名角色造成 1 點傷害", "qiangxi"]] }, { name: "荀彧", faction: "魏", hp: 3, pack: "山擴充", skills: [["驅虎", "與一名角色拼點，贏則其對另一人造成傷害", null], ["節命", "受到傷害後摸兩張牌（簡化）", "damageDraw2"]] }, { name: "曹丕", faction: "魏", hp: 3, pack: "山擴充", skills: [["行殤", "獲得死亡角色的牌", null], ["放逐", "受到傷害後摸一張牌（簡化翻面）", "damageDraw1"]] }, { name: "劉備", faction: "蜀", hp: 4, pack: "標準版", skills: [["仁德", "出牌階段可給出任意張手牌，給出第 2 張時回復 1 點體力", "rende"], ["激將", "主公技：需要【殺】時可由蜀勢力角色代打", null]] }, { name: "關羽", faction: "蜀", hp: 4, pack: "標準版", skills: [["武聖", "紅色牌可當【殺】使用", "wusheng"]] }, { name: "張飛", faction: "蜀", hp: 4, pack: "標準版", skills: [["咆哮", "使用【殺】無次數限制", "paoxiao"]] }, { name: "諸葛亮", faction: "蜀", hp: 3, pack: "標準版", skills: [["觀星", "回合結束時摸一張牌（簡化觀星）", "drawEnd"], ["空城", "沒有手牌時不能成為【殺】的目標", "kongcheng"]] }, { name: "趙雲", faction: "蜀", hp: 4, pack: "標準版", skills: [["龍膽", "【殺】可當【閃】、【閃】可當【殺】", "longdan"]] }, { name: "馬超", faction: "蜀", hp: 4, pack: "標準版", skills: [["馬術", "計算與其他角色的距離 -1", "mashu"], ["鐵騎", "你的【殺】需要兩張【閃】才能抵消（簡化判定）", "tieji"]] }, { name: "黃月英", faction: "蜀", hp: 3, pack: "標準版", skills: [["集智", "使用錦囊牌時摸一張牌", "jizhi"], ["奇才", "使用錦囊牌無距離限制", "qicai"]] }, { name: "黃忠", faction: "蜀", hp: 4, pack: "風擴充", skills: [["烈弓", "你的【殺】傷害 +1（簡化條件）", "shaPlus"]] }, { name: "魏延", faction: "蜀", hp: 4, pack: "風擴充", skills: [["狂骨", "對距離 1 以內的角色造成傷害後回復 1 點體力（簡化距離）", "kuanggu"]] }, { name: "龐統", faction: "蜀", hp: 3, pack: "火擴充", skills: [["連環", "梅花手牌可當【鐵索連環】", null], ["涅槃", "瀕死時可棄掉所有牌，回復至 3 點體力並摸三張（限一次，自動發動）", "niepan"]] }, { name: "臥龍諸葛亮", faction: "蜀", hp: 3, pack: "火擴充", skills: [["八陣", "未裝備防具時視為裝備【八卦陣】", "bazhen"], ["火計", "紅色手牌可當【火攻】", null], ["看破", "黑色手牌可當【無懈可擊】", null]] }, { name: "孟獲", faction: "蜀", hp: 4, pack: "林擴充", skills: [["禍首", "【南蠻入侵】對你無效", "huoshou"], ["再起", "回合結束時摸一張牌（簡化判定回血）", "drawEnd"]] }, { name: "祝融", faction: "蜀", hp: 4, pack: "林擴充", skills: [["巨象", "【南蠻入侵】對你無效", "huoshou"], ["烈刃", "使用【殺】造成傷害後摸一張牌（簡化拼點）", "shaHitDraw"]] }, { name: "姜維", faction: "蜀", hp: 4, pack: "山擴充", skills: [["挑釁", "指定一名角色對你使用，否則棄其一張牌", null], ["志繼", "回合結束時摸一張牌（簡化覺醒）", "drawEnd"]] }, { name: "劉禪", faction: "蜀", hp: 3, pack: "山擴充", skills: [["享樂", "其他角色對你使用【殺】需棄一張基本牌", null], ["放權", "回合結束時摸一張牌（簡化）", "drawEnd"]] }, { name: "孫權", faction: "吳", hp: 4, pack: "標準版", skills: [["制衡", "每回合可棄一張牌摸一張牌", "zhiheng"], ["救援", "主公技：吳勢力角色對你使用【桃】時額外回復 1 點", null]] }, { name: "甘寧", faction: "吳", hp: 4, pack: "標準版", skills: [["奇襲", "黑色牌可當【過河拆橋】使用", "guose"]] }, { name: "呂蒙", faction: "吳", hp: 4, pack: "標準版", skills: [["克己", "回合結束時摸一張牌（簡化棄牌上限）", "drawEnd"]] }, { name: "黃蓋", faction: "吳", hp: 4, pack: "標準版", skills: [["苦肉", "出牌階段可失去 1 點體力，摸兩張牌", "kurou"]] }, { name: "周瑜", faction: "吳", hp: 3, pack: "標準版", skills: [["英姿", "摸牌階段多摸一張牌", "draw3"], ["反間", "令一名角色猜花色並獲得你一張手牌", null]] }, { name: "大喬", faction: "吳", hp: 3, pack: "標準版", skills: [["國色", "黑色牌可當【過河拆橋】使用（簡化樂不思蜀）", "guose"], ["流離", "成為【殺】的目標時可轉移給攻擊範圍內的另一人", null]] }, { name: "陸遜", faction: "吳", hp: 3, pack: "標準版", skills: [["謙遜", "不能成為【順手牽羊】的目標", "qianxun"], ["連營", "失去最後一張手牌時摸一張牌", "lianying"]] }, { name: "孫尚香", faction: "吳", hp: 3, pack: "標準版", skills: [["結姻", "棄兩張手牌令自己與一名男性角色各回復 1 點", null], ["梟姬", "失去裝備區的牌時摸兩張牌", "xiaoji"]] }, { name: "孫堅", faction: "吳", hp: 4, pack: "風擴充", skills: [["英魂", "受傷時回合開始多摸一張牌（簡化）", "yinghun"]] }, { name: "孫策", faction: "吳", hp: 4, pack: "山擴充", skills: [["激昂", "使用【殺】或【決鬥】時摸一張牌", "jiang"], ["魂姿", "體力 1 點時獲得英姿與英魂", null], ["制霸", "主公技：與吳勢力角色拼點", null]] }, { name: "小喬", faction: "吳", hp: 3, pack: "風擴充", skills: [["天香", "受到傷害時可棄紅桃牌轉移傷害", null], ["紅顏", "黑桃牌視為紅桃牌", null]] }, { name: "太史慈", faction: "吳", hp: 4, pack: "火擴充", skills: [["天義", "拼點贏則【殺】無距離限制且可多指定目標", null]] }, { name: "周泰", faction: "吳", hp: 4, pack: "火擴充", skills: [["不屈", "首次受到致命傷害時保留 1 點體力（簡化判定）", "buqu"]] }, { name: "魯肅", faction: "吳", hp: 3, pack: "林擴充", skills: [["好施", "摸牌階段多摸兩張牌（簡化分牌）", "draw4"], ["締盟", "棄牌令兩名角色交換手牌", null]] }, { name: "張昭張紘", faction: "吳", hp: 3, pack: "山擴充", skills: [["直諫", "將手牌裝備牌置入他人裝備區並摸一張", null], ["固政", "其他角色棄牌階段結束時獲得其一張棄牌", null]] }, { name: "華佗", faction: "群", hp: 3, pack: "標準版", skills: [["青囊", "每回合可棄一張手牌，令一名角色回復 1 點體力", "qingnang"], ["急救", "紅色牌可當【桃】救人", "jijiu"]] }, { name: "呂布", faction: "群", hp: 4, pack: "標準版", skills: [["無雙", "你的【殺】需要兩張【閃】、【決鬥】需要兩張【殺】才能抵消（簡化決鬥）", "wushuang"]] }, { name: "貂蟬", faction: "群", hp: 3, pack: "標準版", skills: [["離間", "每回合可棄一張牌，令兩名其他角色【決鬥】", "lijian"], ["閉月", "回合結束時摸一張牌", "biyue"]] }, { name: "袁紹", faction: "群", hp: 4, pack: "火擴充", skills: [["亂擊", "兩張同花色手牌可當【萬箭齊發】", null], ["血裔", "主公技：手牌上限依群勢力人數增加", null]] }, { name: "顏良文醜", faction: "群", hp: 4, pack: "火擴充", skills: [["雙雄", "摸牌階段多摸一張牌（簡化判定）", "draw3"]] }, { name: "董卓", faction: "群", hp: 8, pack: "林擴充", skills: [["酒池", "黑桃手牌可當【酒】", null], ["肉林", "與女性角色互【殺】需兩張【閃】", null], ["崩壞", "回合結束時若體力最高失去 1 點", null], ["暴虐", "造成傷害後摸一張牌（簡化判定）", "shaHitDraw"]] }, { name: "賈詡", faction: "群", hp: 3, pack: "林擴充", skills: [["完殺", "你的回合只有你能救瀕死角色", null], ["亂武", "限定技：令所有其他角色對最近者使用【殺】", null], ["帷幕", "黑色錦囊牌對你無效", "weimu"]] }, { name: "龐德", faction: "群", hp: 4, pack: "火擴充", skills: [["馬術", "計算與其他角色的距離 -1", "mashu"], ["猛進", "【殺】被【閃】抵消時可棄目標一張牌", null]] }, { name: "張角", faction: "群", hp: 3, pack: "風擴充", skills: [["雷擊", "使用【閃】或八卦判定後可判定造成雷電傷害", null], ["鬼道", "判定牌生效前可用黑色牌替換", null], ["黃天", "主公技：群勢力角色可給你【閃】或【閃電】", null]] }, { name: "于吉", faction: "群", hp: 3, pack: "風擴充", skills: [["蠱惑", "扣置手牌宣稱基本牌或錦囊牌，其他角色可質疑", null]] }, { name: "左慈", faction: "群", hp: 3, pack: "山擴充", skills: [["化身", "獲得兩張武將牌並擁有其技能", null], ["新生", "受到傷害後獲得一張新的化身牌", null]] }, { name: "蔡文姬", faction: "群", hp: 3, pack: "山擴充", skills: [["悲歌", "一名角色受到的傷害後可棄牌令其判定", null], ["斷腸", "殺死你的角色失去所有技能", null]] }, { name: "馬騰", faction: "群", hp: 4, pack: "一將成名", skills: [["馬術", "計算與其他角色的距離 -1", "mashu"], ["雄異", "首回合摸牌階段多摸兩張牌（簡化限定技）", "xiongyi"]] }, { name: "孔融", faction: "群", hp: 3, pack: "一將成名", skills: [["名士", "受到傷害時來源需棄一張牌", null], ["禮讓", "牌被棄置時可改為交給一名其他角色", null]] }, { name: "袁術", faction: "群", hp: 4, pack: "一將成名", skills: [["庸肆", "摸牌階段多摸一張牌（簡化勢力數）", "draw3"], ["偽帝", "擁有主公技", null]] }], Al = [{ name: "老鬼", kind: "潛伏角色", gender: "女", color: "#452a6e", code: null, skills: [["覆蓋技", "就計", "被試探或鎖定時翻開角色抽兩張牌，先於該效果結算"], ["公開技", "城府", "被試探時可以不照自己的身份，任選試探牌上的一個動作"], ["公開技", "遺志", "死亡時可把手牌最多兩張當情報放到一位玩家面前"], ["大絕", "犧牲", "在自己面前放一張黑情報再抽一張牌，之後才結算是否死亡"]], mission: "死亡時展示手牌，其中有三張以上紅色卡牌" }, { name: "老槍", kind: "潛伏角色", gender: "男", color: "#1f6f5e", code: null, skills: [["覆蓋技", "就計", "被試探或鎖定時翻開角色抽兩張牌，先於該效果結算"], ["公開技", "合謀", "覆蓋自己的角色並與一位玩家互看身份；若對方是未覆蓋的潛伏角色，可在自己面前放一張黑情報並把對方角色覆蓋"], ["大絕", "攤牌", "同時翻開自己與另一位玩家的身份牌"]], mission: "獲得三張以上紅情報" }, { name: "閃靈", kind: "潛伏角色", gender: "女", color: "#2f6fd0", code: null, skills: [["覆蓋技", "狙擊", "翻開角色，燒毀另一位玩家面前最多三張情報"], ["大絕", "點射", "燒毀場上一張情報"]], mission: "親手讓一位尚未獲得紅／藍情報的玩家死亡" }, { name: "峨嵋峰", kind: "潛伏角色", gender: "男", color: "#3a4a3a", code: "interceptFree", skills: [["覆蓋技", "截上截", "情報傳遞時翻開角色，視為使用一張截獲（整場一次，翻開後角色公開）", !0], ["公開技", "計中計", "別人對傳到你面前的情報用截獲或調包時，你抽一張牌並燒毀該玩家面前一張情報"], ["大絕", "謀裏謀", "截獲並收到情報後，從棄牌堆選一張不同顏色的牌當自己的情報"]], mission: "獲得三張以上藍情報" }, { name: "老金", kind: "潛伏角色", gender: "男", color: "#8a6a1f", code: null, skills: [["覆蓋技", "棄卒保帥", "你的牌被識破時翻開角色，抽六張牌再選兩張以任意順序放回牌庫頂"], ["公開技", "釜底抽薪", "獲得黑情報時，可在自己面前放一張黑情報、在任意位玩家面前各放一張情報，並覆蓋自己的角色"], ["大絕", "天衣無縫", "本回合你打出的所有牌直接生效、不能被回應"]], mission: "手牌集滿三張紅色卡牌與三張藍色卡牌" }, { name: "黃雀", kind: "潛伏角色", gender: "女", color: "#b8912a", code: null, skills: [["覆蓋技", "潛藏伏擊", "翻開角色，把另一位玩家面前一張情報放回牌庫頂"], ["公開技", "黃雀在後", "另一位玩家死亡時，可在一位玩家面前放最多兩張黑情報"], ["大絕", "螳螂捕蟬", "在他人回合指定一位玩家，視為被鎖定"]], mission: "一位潛伏玩家與一位軍情玩家死亡" }, { name: "鋼鐵特工", kind: "潛伏角色", gender: "男", color: "#333333", code: null, skills: [["覆蓋技", "警覺", "玩家使用卡牌時翻開角色，讓該牌效果無效"], ["公開技", "掩護", "你獲得情報時覆蓋自己的角色"], ["大絕", "反擊", "別人使用識破時，取得那張識破並取消它的效果"]], mission: "手牌集齊四張識破" }, { name: "譯電員", kind: "潛伏角色", gender: "女", color: "#2e5e6e", code: "peekFree", skills: [["覆蓋技", "速譯", "情報傳到面前時翻開角色，查看情報並抽一張牌（整場一次，翻開後角色公開）", !0], ["公開技", "洞悉", "有人使用破譯或識破時，你可以覆蓋自己的角色"], ["大絕", "加密", "本回合你傳出的情報不受截獲、調包、轉移、破譯牌影響"]], mission: "獲得三張以上藍情報" }, { name: "黑玫瑰", kind: "潛伏角色", gender: "女", color: "#a62b5e", code: null, skills: [["覆蓋技", "血染玫瑰", "翻開角色指定一位玩家，展示牌庫頂兩張牌放在中央；有黑牌可從自己手牌在他面前放最多三張黑情報，否則最多一張；結算後展示牌進棄牌堆"], ["大絕", "黑色之吻", "自己回合把一張黑手牌當直達使用，目標視為被成功鎖定"]], mission: "親手讓一位已獲得三張以上紅／藍情報的玩家死亡" }, { name: "浮萍", kind: "潛伏角色", gender: "女", color: "#1f9d63", code: null, skills: [["覆蓋技", "先機", "翻開角色，抽取另一位玩家最多三張手牌，該玩家再抽一張牌"], ["公開技", "後著", "死亡時查看另一位玩家手牌，選一張當情報放到任意一位玩家面前"], ["大絕", "部屬", "使用後著時，先額外查看任意一位玩家的手牌"]], mission: "成為第二位或以後死亡的玩家" }, { name: "刀鋒", kind: "公開角色", gender: "男", color: "#6e2a2a", code: null, skills: [["公開技", "亮劍", "你的回合開始時，可讓任意位玩家處於鎖定狀態"], ["公開技", "嗜血", "另一位玩家死亡時抽四張牌，選一張手牌分給任意一位玩家"], ["大絕", "殺意", "自己回合把任意一張黑手牌當直達使用"]], mission: "一位潛伏玩家與一位軍情玩家死亡" }, { name: "戴笠", kind: "公開角色", gender: "男", color: "#452a6e", code: null, skills: [["公開技", "笑裏藏刀", "別人收到你傳出的紅或藍情報時，可在他面前放一張黑情報"], ["公開技", "運籌帷幄", "你獲得情報時可以抽一張牌"], ["大絕", "咄咄逼人", "一位玩家因你的試探抽牌或棄牌時，可在他面前放最多兩張黑情報"]], mission: "獲得三張以上藍情報" }, { name: "貝雷帽", kind: "公開角色", gender: "男", color: "#3a4a3a", code: null, skills: [["公開技", "換日", "你的黑色手牌可以當鎖定使用"], ["公開技", "偷天", "一位玩家收到你傳出的黑情報時，可把他面前任意一張情報加入手牌"], ["大絕", "逆轉", "一位玩家收到你傳出的情報時，把他面前一張紅或藍情報放到自己面前"]], mission: "手牌集滿三張紅色卡牌與三張藍色卡牌" }, { name: "禮服蒙面人", kind: "公開角色", gender: "男", color: "#22223a", code: null, skills: [["公開技", "英雄", "獲得黑情報時抽三張牌，選一張放回牌庫頂"], ["公開技", "救美", "一位女性將宣告死亡時，翻開你的身份並燒毀她面前所有黑情報救她"], ["大絕", "情敵", "一位男性死亡時取得他的所有手牌"]], mission: "一位女性宣告勝利（場上無女性時改為自己獨活）" }, { name: "小馬哥", kind: "公開角色", gender: "男", color: "#7c3aed", code: null, skills: [["公開技", "英雄本色", "獲得黑情報時抽兩張牌，可在一位玩家面前放一張黑情報"], ["大絕", "殺身成仁", "獲得第三張黑情報時先發動英雄本色，並先檢查勝利再結算死亡"]], mission: "一位潛伏玩家與一位軍情玩家死亡" }, { name: "柒佰", kind: "公開角色", gender: "男", color: "#c0394b", code: null, skills: [["公開技", "敏銳", "可以在他人回合使用鎖定牌"], ["公開技", "聯動", "使用鎖定時抽三張牌，分給另一位玩家一張手牌"], ["公開技", "風動", "你宣告勝利時選擇一位女性一同勝利"], ["大絕", "變裝", "把任意一張直達當鎖定使用，且不能被識破"]], mission: "獲得五張以上紅／藍情報" }, { name: "六姐", kind: "公開角色", gender: "女", color: "#a62b42", code: "probeSteal", skills: [["公開技", "拷問", "你試探一位玩家時，抽取他一張手牌", !0], ["公開技", "搜取", "一位玩家死亡時查看他的手牌，可選一張加入手牌或當情報"], ["大絕", "嚴刑", "一位玩家因你的試探抽牌或棄牌時，棄掉他的所有手牌"]], mission: "獲得六張以上任意情報" }, { name: "怪盜九九", kind: "公開角色", gender: "男", color: "#2e5e6e", code: null, skills: [["公開技", "陰謀", "一位玩家收到你傳出的黑情報時，抽取任意一位玩家一張手牌"], ["公開技", "陽謀", "你收到傳出的黑情報時，查看任意一位玩家手牌並隨機抽一張"], ["大絕", "詭計", "把自己面前一張紅或藍情報收為手牌"]], mission: "手牌達到十張以上" }, { name: "小白", kind: "公開角色", gender: "？", color: "#8e6a2f", code: null, skills: [["公開技", "喬裝", "同時視為男性與女性"], ["公開技", "收買", "把四張手牌交給一位玩家，取得他面前任意一張情報；手牌夠可多次使用"], ["大絕", "出賣", "棄掉自己面前兩張紅或藍情報，取得另一位玩家面前任意一張情報"]], mission: "你第一個死亡，或潛伏／軍情其中一方全滅" }, { name: "職業殺手", kind: "公開角色", gender: "男", color: "#1a1a1a", code: null, skills: [["公開技", "連擊", "一位玩家收到你傳出的黑情報時，你抽兩張牌並可在他面前放一張黑情報"], ["公開技", "預謀", "你的密電都可以當鎖定使用"], ["大絕", "冷血", "本回合任意手牌可當鎖定使用，且不能被識破"]], mission: "親手讓另一位玩家成為第二位或以後死亡的玩家" }, { name: "致命香水", kind: "公開角色", gender: "女", color: "#c05a9e", code: null, skills: [["公開技", "攻守兼備", "使用鎖定或調虎離山時抽兩張牌，選一張手牌放回牌庫頂"], ["公開技", "臨危受命", "另一位玩家死亡、翻開身份前，可把自己的身份移出遊戲並取得他的身份"], ["大絕", "急中生智", "把自己面前任意一張情報當任意一張功能牌打出"]], mission: "無" }, { name: "情報處長", kind: "公開角色", gender: "男", color: "#2f6fd0", code: "probeDraw", skills: [["公開技", "隔牆有耳", "試探一位玩家時抽兩張牌，選一張放回牌庫頂（試探後抽一張牌）", !0], ["公開技", "偷龍轉鳳", "情報傳到你面前時，可把它與牌庫頂第一張牌交換"], ["大絕", "鑿壁偷光", "使用偷龍轉鳳時，先看牌庫頂最多五張再選一張交換"]], mission: "獲得三張以上紅情報" }, { name: "福爾摩斯", kind: "公開角色", gender: "男", color: "#5e4420", code: null, skills: [["公開技", "揭露", "情報傳遞時棄一張手牌，翻開一張傳遞中的密電；若是黑情報抽兩張牌"], ["公開技", "真相", "一位玩家使用試探時，你可以先查看那張試探"], ["大絕", "細節", "獲得黑情報時，可從手牌放任意一張情報在自己面前"]], mission: "獲得三張以上紅情報" }, { name: "蝮蛇", kind: "公開角色", gender: "男", color: "#1f6f5e", code: null, skills: [["公開技", "聲東擊西", "情報傳遞時覆蓋自己的角色，視為使用調虎離山"], ["公開技", "彈藥無限", "沒有手牌時翻開自己的角色，抽兩張牌"], ["大絕", "合金裝備", "本回合獲得黑情報不會死亡，回合結束燒毀本回合獲得的所有黑情報"]], mission: "一位玩家宣告勝利且無人死亡時，你勝利並使該宣告無效" }, { name: "大美女", kind: "公開角色", gender: "女", color: "#e07b1f", code: "drawExtra", skills: [["公開技", "精明", "你的抽牌階段改為抽三張牌", !0], ["公開技", "愛情", "你的回合翻開身份，燒毀場上最多三張黑情報"], ["大絕", "仇恨", "棄掉所有手牌，把自己一張黑情報放到任意一位男性面前"]], mission: "一位男性宣告勝利、且你獲得的黑情報不超過一張時一同獲勝" }];
 var jl = [{ "潛伏": "draw", "軍情": "discard", "醬油": "none" }, { "潛伏": "discard", "軍情": "draw", "醬油": "none" }, { "潛伏": "draw", "軍情": "none", "醬油": "discard" }, { "潛伏": "discard", "軍情": "none", "醬油": "draw" }, { "潛伏": "none", "軍情": "draw", "醬油": "discard" }, { "潛伏": "none", "軍情": "discard", "醬油": "draw" }], zl = { draw: "抽一張牌", discard: "棄掉一張手牌", none: "不抽牌也不棄牌" };
 function Zi(e) { let t = [...e]; for (let n = t.length - 1; n > 0; n--) {
     let a = Math.floor(Math.random() * (n + 1)), r = t[n];
@@ -11604,6 +11604,7 @@ function ensureMsgState(state) {
   g.notes ??= state.seats.map(() => []);
   g.publicDiscard ??= null;
   g.rose ??= null;
+  g.snipe ??= null;
   g.recentPlay ??= null;
   g.table ??= [];
   g.tableSeq ??= 0;
@@ -12677,13 +12678,6 @@ function declareFunction(state, seat, card, item, context, silent = false) {
     const asZh = declared.func !== card.func ? `當【${declared.func}】` : "";
     log(state, `${nm(state, seat)} 使用${cardLabel(card)}${asZh}${targetZh}${guessZh}。`);
   }
-  if ((declared.func === "試探" || declared.func === "鎖定") && item.target !== undefined) {
-    const t = item.target;
-    const tName = msgChar(g, t)?.name;
-    if ((tName === "老鬼" || tName === "老槍") && charCovered(g, t)) {
-      queuePassive(state, { seat: t, skill: "就計", source: seat });
-    }
-  }
   if (declared.func === "識破") {
     const below = g.stack[g.stack.length - 2];
     if (below && msgChar(g, below.by)?.name === "老金" && charCovered(g, below.by)) {
@@ -12722,6 +12716,13 @@ function planInPlan(state, holder, by) {
     return;
   queuePassive(state, { seat: holder, skill: "計中計", target: by });
 }
+function queueJiuJi(state, target, source) {
+  const g = state.g;
+  const tName = msgChar(g, target)?.name;
+  if ((tName === "老鬼" || tName === "老槍") && charCovered(g, target)) {
+    queuePassive(state, { seat: target, skill: "就計", source });
+  }
+}
 function applyFunction(state, item) {
   const g = state.g;
   const by = item.by;
@@ -12731,6 +12732,7 @@ function applyFunction(state, item) {
         g.locked.push(item.target);
       }
       log(state, `${nm(state, item.target)} 被鎖定：本回合情報傳到他面前不能拒收。`);
+      queueJiuJi(state, item.target, by);
       if (msgChar(g, by)?.name === "柒佰" && triggerOnce(state, by, "聯動")) {
         queuePassive(state, { seat: by, skill: "聯動" });
       }
@@ -12751,6 +12753,7 @@ function applyFunction(state, item) {
     }
     case "試探": {
       const target = item.target;
+      queueJiuJi(state, target, by);
       if (msgChar(g, by)?.code === "probeSteal" && g.hands[target].length) {
         queuePassive(state, { seat: by, skill: "拷問", target });
       }
@@ -13125,6 +13128,8 @@ function burnSavedLabel(state, saved) {
     return `公開文本行動（等 ${who} 照卡面行動）`;
   if (saved.phase === "rose")
     return `血染玫瑰放置黑情報（等 ${who}）`;
+  if (saved.phase === "snipe")
+    return `狙擊選擇燒毀情報（等 ${who}）`;
   if (saved.phase === "transmit")
     return `情報收拒決定（等 ${who}）`;
   if (saved.phase === "truth")
@@ -13899,6 +13904,14 @@ function msgBaseOptions(state, seat) {
   if (g.phase === "truth") {
     return g.truth.cards.map((c, idx) => opt(`選${cardLabel(c)}當自己的情報`, "msgTruthPick", { idx }, cardValueFor(g, seat, c)));
   }
+  if (g.phase === "snipe" && g.snipe) {
+    const snipe = g.snipe;
+    const got = g.collected[snipe.target];
+    return [
+      ...got.map((c) => opt(`【狙擊】燒毀 ${nm(state, snipe.target)} 面前的${cardLabel(c)}（已燒 ${snipe.burned}／最多 ${snipe.max} 張）`, "msgSnipeBurn", { cardId: c.id }, hasColor(c, "黑") ? burnScore(state, seat, snipe.target) + 2 : likelyAlly(g, seat, snipe.target) < 0 ? 3 : -2)),
+      opt(`【狙擊】完成燒毀（共燒 ${snipe.burned} 張）`, "msgSnipeDone", {}, snipe.burned >= snipe.max || !got.length ? 10 : 0)
+    ];
+  }
   if (g.phase === "rose" && g.rose) {
     const rose = g.rose;
     const blackHand = g.hands[seat].filter((c) => hasColor(c, "黑"));
@@ -13954,6 +13967,7 @@ function msgStart(state) {
     truth: null,
     publicDiscard: null,
     rose: null,
+    snipe: null,
     burnPause: null,
     recentPlay: null,
     table: [],
@@ -14016,6 +14030,22 @@ function finishRose(state) {
   g.discard.push(...rose.shown);
   log(state, `${nm(state, rose.seat)}【血染玫瑰】結算完成，在 ${nm(state, rose.target)} 面前放了 ${rose.placed} 張黑情報，展示的兩張牌進棄牌堆。`, "info");
   resumePlay(state);
+}
+function finishSnipe(state) {
+  const g = state.g;
+  const snipe = g.snipe;
+  if (!snipe)
+    return;
+  g.snipe = null;
+  log(state, `${nm(state, snipe.seat)}【狙擊】結算完成，共燒毀 ${nm(state, snipe.target)} 面前 ${snipe.burned} 張情報。`, "info");
+  if (state.phase === "finished")
+    return;
+  if (snipe.context === "end") {
+    advanceWindow(state);
+  } else {
+    g.phase = "play";
+    state.acting = snipe.seat;
+  }
 }
 function applySkill(state, seat, a) {
   const g = state.g;
@@ -14222,8 +14252,15 @@ function applySkill(state, seat, a) {
     case "狙擊": {
       flip();
       const t = target;
-      log(state, `${nm(state, seat)} 翻開角色【閃靈】發動【狙擊】，燒毀 ${nm(state, t)} 面前最多三張情報。`, "info");
-      autoBurn(state, t, 3, true);
+      log(state, `${nm(state, seat)} 翻開角色【閃靈】發動【狙擊】，自行選擇燒毀 ${nm(state, t)} 面前最多三張情報。`, "info");
+      g.snipe = { seat, target: t, burned: 0, max: 3, context };
+      if (!g.collected[t].length) {
+        finishSnipe(state);
+      } else {
+        g.phase = "snipe";
+        state.acting = seat;
+      }
+      flowHandled = true;
       break;
     }
     case "點射": {
@@ -14781,6 +14818,28 @@ function msgApplyInner(state, seat, move) {
       finishRose(state);
       return;
     }
+    case "msgSnipeBurn": {
+      const snipe = g.snipe;
+      if (!snipe || snipe.seat !== seat)
+        return;
+      if (!g.collected[snipe.target].some((c) => c.id === Number(a.cardId)))
+        return;
+      burnCollected(state, snipe.target, Number(a.cardId));
+      snipe.burned += 1;
+      if (state.phase === "finished" || snipe.burned >= snipe.max || !g.collected[snipe.target].length) {
+        finishSnipe(state);
+      } else {
+        g.phase = "snipe";
+        state.acting = seat;
+      }
+      return;
+    }
+    case "msgSnipeDone": {
+      if (!g.snipe || g.snipe.seat !== seat)
+        return;
+      finishSnipe(state);
+      return;
+    }
     case "msgRefuse": {
       const t = g.transmit;
       t.peekedBy = -1;
@@ -14996,8 +15055,8 @@ function msgView(state, mine) {
   const actingOpts = mine.includes(acting) && !finished ? msgOptions(state, acting) : [];
   const passOnly = actingOpts.some((o) => o.move.type === "msgPassWindow") && actingOpts.every((o) => o.move.type === "msgPassWindow" || o.move.type === "msgBurnStart");
   const stackTop = bp?.stage === "respond" ? bp.stack[bp.stack.length - 1] : g.stack[g.stack.length - 1];
-  const prompt = finished ? "遊戲結束" : passiveCur && !bp ? `被動技能判定中：等 ${nm(state, passiveCur.seat)} 判定（其他流程暫停）` : bp ? bp.stage === "pickTarget" ? `⏸ 其他動作暫停：${nm(state, bp.by)} 對情報使用【燒毀】，正在選要燒的黑情報（優先結算）` : `⏸ 其他動作暫停：對功能卡回應中，依序詢問是否用識破抵銷功能卡【${stackTop?.func ?? "燒毀"}】，等 ${nm(state, acting)} 回應` : windowKind === "stack" ? `對功能卡回應中：依序詢問是否用識破抵銷功能卡【${stackTop?.func ?? ""}】，等 ${nm(state, acting)} 回應` : windowKind === "interrupt" ? `對情報傳遞中：依序詢問每位玩家是否對情報出牌（截獲／調包／調虎離山等），等 ${nm(state, acting)} 回應` : windowKind === "end" ? `回合結束前：等 ${nm(state, acting)} 決定要不要用技能` : g.phase === "probe" ? `${nm(state, g.probe.target)} 照試探牌指示行動` : g.phase === "publicDiscard" ? `${nm(state, acting)} 看完公開文本卡面，照陣營指令行動` : g.phase === "rose" && g.rose ? `${nm(state, g.rose.seat)}【血染玫瑰】展示兩張牌在中央，從手牌在 ${nm(state, g.rose.target)} 面前放黑情報（已放 ${g.rose.placed}／最多 ${g.rose.max} 張）` : g.phase === "truth" ? `真偽莫辨：輪到 ${nm(state, acting)} 選一張情報` : g.phase === "transmit" ? `情報到 ${nm(state, t?.holder ?? acting)} 面前，決定接收情報或拒收情報` : g.drawPending > 0 ? `輪到 ${nm(state, state.turn)} 的回合：摸牌中（已摸 ${g.drawTotal - g.drawPending}／${g.drawTotal}，還要摸 ${g.drawPending} 張，摸滿才能出牌／傳情報）` : `輪到 ${nm(state, state.turn)} 的回合${g.transmitted ? "（已傳情報，可出功能牌或結束回合）" : "（出牌與傳情報無先後，必須恰好傳 1 張）"}`;
-  const myPrompt = finished ? null : passiveCur && !bp ? mine.includes(passiveCur.seat) ? `你的紅色被動技能【${passiveCur.skill}】達成條件：10 秒內選「發動」或「不發動」，逾時視為不發動` : `被動技能判定中：等 ${nm(state, passiveCur.seat)} 判定，其他流程暫停` : bp ? bp.stage === "pickTarget" ? mine.includes(bp.by) ? "你按下使用燒毀：點一張亮起的黑情報燒掉，或按「取消使用燒毀」恢復原流程" : `⏸ ${nm(state, bp.by)} 使用燒毀，其他動作暫停，等他選目標` : mine.includes(acting) ? passOnly ? `對功能卡回應：你沒有可用的識破，5 秒後自動跳過，或按「跳過」立即換下一位` : `對功能卡回應：點兩下【識破】抵銷功能卡【${stackTop?.func ?? "燒毀"}】，或按「跳過」不用識破` : `⏸ 燒毀優先結算中，其他動作暫停，等 ${nm(state, acting)} 回應` : !mine.includes(acting) ? null : windowKind === "stack" ? passOnly ? `對功能卡回應：你沒有可用的識破，5 秒後自動跳過，或按「跳過」立即換下一位` : `對功能卡回應：點兩下【識破】抵銷功能卡【${stackTop?.func ?? ""}】，或按「跳過」不用識破` : windowKind === "interrupt" ? passOnly ? "對情報詢問：你沒有可對情報使用的牌，5 秒後自動跳過，或按「跳過」立即換下一位" : "對情報詢問：點兩下手牌對情報出牌（截獲／調包／調虎離山等），或按「跳過」不對情報出牌" : windowKind === "end" ? "回合結束前：點角色框技能名稱發動，或按「跳過」" : g.phase === "probe" ? "中央出牌區是完整試探卡面：照你的陣營指令行動；若指令是亮出底牌（否則棄 1 張），下方「亮出底牌」與「棄 1 張手牌」兩個選項同時給你選" : g.phase === "publicDiscard" ? g.publicDiscard?.action === "draw" ? "中央出牌區是完整公開文本卡面：照你的陣營指令抽兩張牌" : g.publicDiscard?.action === "reveal" ? g.hands[acting].length ? "中央出牌區是完整公開文本卡面：照你的陣營指令，下方「亮出底牌」與「棄 1 張手牌」兩個選項同時給你選" : "中央出牌區是完整公開文本卡面：你沒有手牌可棄，只能亮出底牌" : g.hands[acting].length ? "中央出牌區是完整公開文本卡面：照你的陣營指令，選「棄 1 張手牌」後再點要棄的牌" : "中央出牌區是完整公開文本卡面：你沒有手牌可棄，按下方選項確認" : g.phase === "rose" && g.rose ? `中央展示的是牌庫頂兩張牌：從你的手牌選黑情報放到 ${nm(state, g.rose.target)} 面前，最多 ${g.rose.max} 張（已放 ${g.rose.placed} 張），或按「完成放置」` : g.phase === "truth" ? "點一張翻開的牌，選它當自己的情報" : g.phase === "transmit" ? "情報在你面前：按「接收情報」或「拒收情報」，或點兩下手牌對情報用功能（破譯／轉移等）" : g.drawPending > 0 ? msgChar(g, acting)?.name === "刀鋒" && charOpen(g, acting) && g.drawPending === g.drawTotal && g.triggerGuard[`${acting}:亮劍`] !== g.turnCount ? `回合開始先摸牌：點牌堆或「摸牌」按鈕摸滿 ${g.drawTotal} 張才能出牌／傳情報。刀鋒【亮劍】要在摸牌前用——先點角色框技能名稱發動，或直接摸牌（摸了就不能再用亮劍）` : `回合開始先摸牌：點牌堆或「摸牌」按鈕逐張摸（已摸 ${g.drawTotal - g.drawPending}／${g.drawTotal}，還要摸 ${g.drawPending} 張），摸滿才能出功能牌／傳遞情報` : g.transmitted ? "已傳出情報：點兩下手牌出功能卡，或結束回合" : "點牌看它的動作；點兩下打出功能卡；按「傳出情報」亮起後再點牌傳出情報（恰好 1 張）";
+  const prompt = finished ? "遊戲結束" : passiveCur && !bp ? `被動技能判定中：等 ${nm(state, passiveCur.seat)} 判定（其他流程暫停）` : bp ? bp.stage === "pickTarget" ? `⏸ 其他動作暫停：${nm(state, bp.by)} 對情報使用【燒毀】，正在選要燒的黑情報（優先結算）` : `⏸ 其他動作暫停：對功能卡回應中，依序詢問是否用識破抵銷功能卡【${stackTop?.func ?? "燒毀"}】，等 ${nm(state, acting)} 回應` : windowKind === "stack" ? `對功能卡回應中：依序詢問是否用識破抵銷功能卡【${stackTop?.func ?? ""}】，等 ${nm(state, acting)} 回應` : windowKind === "interrupt" ? `對情報傳遞中：依序詢問每位玩家是否對情報出牌（截獲／調包／調虎離山等），等 ${nm(state, acting)} 回應` : windowKind === "end" ? `回合結束前：等 ${nm(state, acting)} 決定要不要用技能` : g.phase === "probe" ? `${nm(state, g.probe.target)} 照試探牌指示行動` : g.phase === "publicDiscard" ? `${nm(state, acting)} 看完公開文本卡面，照陣營指令行動` : g.phase === "rose" && g.rose ? `${nm(state, g.rose.seat)}【血染玫瑰】展示兩張牌在中央，從手牌在 ${nm(state, g.rose.target)} 面前放黑情報（已放 ${g.rose.placed}／最多 ${g.rose.max} 張）` : g.phase === "snipe" && g.snipe ? `${nm(state, g.snipe.seat)}【狙擊】自行選擇燒毀 ${nm(state, g.snipe.target)} 面前情報（已燒 ${g.snipe.burned}／最多 ${g.snipe.max} 張）` : g.phase === "truth" ? `真偽莫辨：輪到 ${nm(state, acting)} 選一張情報` : g.phase === "transmit" ? `情報到 ${nm(state, t?.holder ?? acting)} 面前，決定接收情報或拒收情報` : g.drawPending > 0 ? `輪到 ${nm(state, state.turn)} 的回合：摸牌中（已摸 ${g.drawTotal - g.drawPending}／${g.drawTotal}，還要摸 ${g.drawPending} 張，摸滿才能出牌／傳情報）` : `輪到 ${nm(state, state.turn)} 的回合${g.transmitted ? "（已傳情報，可出功能牌或結束回合）" : "（出牌與傳情報無先後，必須恰好傳 1 張）"}`;
+  const myPrompt = finished ? null : passiveCur && !bp ? mine.includes(passiveCur.seat) ? `你的紅色被動技能【${passiveCur.skill}】達成條件：10 秒內選「發動」或「不發動」，逾時視為不發動` : `被動技能判定中：等 ${nm(state, passiveCur.seat)} 判定，其他流程暫停` : bp ? bp.stage === "pickTarget" ? mine.includes(bp.by) ? "你按下使用燒毀：點一張亮起的黑情報燒掉，或按「取消使用燒毀」恢復原流程" : `⏸ ${nm(state, bp.by)} 使用燒毀，其他動作暫停，等他選目標` : mine.includes(acting) ? passOnly ? `對功能卡回應：你沒有可用的識破，5 秒後自動跳過，或按「跳過」立即換下一位` : `對功能卡回應：點兩下【識破】抵銷功能卡【${stackTop?.func ?? "燒毀"}】，或按「跳過」不用識破` : `⏸ 燒毀優先結算中，其他動作暫停，等 ${nm(state, acting)} 回應` : !mine.includes(acting) ? null : windowKind === "stack" ? passOnly ? `對功能卡回應：你沒有可用的識破，5 秒後自動跳過，或按「跳過」立即換下一位` : `對功能卡回應：點兩下【識破】抵銷功能卡【${stackTop?.func ?? ""}】，或按「跳過」不用識破` : windowKind === "interrupt" ? passOnly ? "對情報詢問：你沒有可對情報使用的牌，5 秒後自動跳過，或按「跳過」立即換下一位" : "對情報詢問：點兩下手牌對情報出牌（截獲／調包／調虎離山等），或按「跳過」不對情報出牌" : windowKind === "end" ? "回合結束前：點角色框技能名稱發動，或按「跳過」" : g.phase === "probe" ? "中央出牌區是完整試探卡面：照你的陣營指令行動；若指令是亮出底牌（否則棄 1 張），下方「亮出底牌」與「棄 1 張手牌」兩個選項同時給你選" : g.phase === "publicDiscard" ? g.publicDiscard?.action === "draw" ? "中央出牌區是完整公開文本卡面：照你的陣營指令抽兩張牌" : g.publicDiscard?.action === "reveal" ? g.hands[acting].length ? "中央出牌區是完整公開文本卡面：照你的陣營指令，下方「亮出底牌」與「棄 1 張手牌」兩個選項同時給你選" : "中央出牌區是完整公開文本卡面：你沒有手牌可棄，只能亮出底牌" : g.hands[acting].length ? "中央出牌區是完整公開文本卡面：照你的陣營指令，選「棄 1 張手牌」後再點要棄的牌" : "中央出牌區是完整公開文本卡面：你沒有手牌可棄，按下方選項確認" : g.phase === "rose" && g.rose ? `中央展示的是牌庫頂兩張牌：從你的手牌選黑情報放到 ${nm(state, g.rose.target)} 面前，最多 ${g.rose.max} 張（已放 ${g.rose.placed} 張），或按「完成放置」` : g.phase === "snipe" && g.snipe ? `【狙擊】自行選擇要燒毀 ${nm(state, g.snipe.target)} 面前哪幾張情報，最多 ${g.snipe.max} 張（已燒 ${g.snipe.burned} 張），或按「完成燒毀」` : g.phase === "truth" ? "點一張翻開的牌，選它當自己的情報" : g.phase === "transmit" ? "情報在你面前：按「接收情報」或「拒收情報」，或點兩下手牌對情報用功能（破譯／轉移等）" : g.drawPending > 0 ? msgChar(g, acting)?.name === "刀鋒" && charOpen(g, acting) && g.drawPending === g.drawTotal && g.triggerGuard[`${acting}:亮劍`] !== g.turnCount ? `回合開始先摸牌：點牌堆或「摸牌」按鈕摸滿 ${g.drawTotal} 張才能出牌／傳情報。刀鋒【亮劍】要在摸牌前用——先點角色框技能名稱發動，或直接摸牌（摸了就不能再用亮劍）` : `回合開始先摸牌：點牌堆或「摸牌」按鈕逐張摸（已摸 ${g.drawTotal - g.drawPending}／${g.drawTotal}，還要摸 ${g.drawPending} 張），摸滿才能出功能牌／傳遞情報` : g.transmitted ? "已傳出情報：點兩下手牌出功能卡，或結束回合" : "點牌看它的動作；點兩下打出功能卡；按「傳出情報」亮起後再點牌傳出情報（恰好 1 張）";
   const tableEntryView = (entry) => {
     const canSee = !entry.viewers || entry.viewers.some((v) => mine.includes(v));
     return {
@@ -17023,7 +17082,7 @@ function AG(e) { let t = 0; for (let n = 0; n < e.length; n++)
 function Hl({ name: e, color: t, className: n }) { let a = AG(e), r = a % 4, i = a % 3 === 0, o = ["#f2c79b", "#e8b48a", "#f6d3ae"][a % 3]; return b("svg", { viewBox: "0 0 100 100", className: n, role: "img", "aria-label": `${e}肖像`, children: [d("rect", { width: "100", height: "100", fill: t, opacity: "0.28" }), d("circle", { cx: "82", cy: "18", r: "10", fill: "#f0d47c" }), d("polygon", { points: "0,100 26,58 48,100", fill: t, opacity: "0.45" }), d("polygon", { points: "52,100 78,52 100,100", fill: t, opacity: "0.6" }), d("polygon", { points: "22,100 34,66 66,66 78,100", fill: t }), d("polygon", { points: "42,66 50,82 58,66 54,64 50,72 46,64", fill: "#fff6dd" }), d("rect", { x: "30", y: "88", width: "40", height: "5", fill: "#2a1e04", opacity: "0.55" }), d("circle", { cx: "50", cy: "48", r: "17", fill: o }), d("circle", { cx: "44", cy: "47", r: "1.8", fill: "#2a1e04" }), d("circle", { cx: "56", cy: "47", r: "1.8", fill: "#2a1e04" }), d("path", { d: "M45 56 Q50 59 55 56", stroke: "#8a5a3a", strokeWidth: "1.8", fill: "none", strokeLinecap: "round" }), i && d("path", { d: "M38 54 Q50 84 62 54 Q56 66 50 66 Q44 66 38 54Z", fill: "#3a3630" }), r === 0 && b("g", { fill: "#2a1e04", children: [d("rect", { x: "34", y: "30", width: "32", height: "7", rx: "2" }), d("rect", { x: "42", y: "18", width: "16", height: "14", rx: "2" }), d("rect", { x: "47", y: "12", width: "6", height: "8" })] }), r === 1 && b("g", { children: [d("path", { d: "M32 42 A18 18 0 0 1 68 42 L68 36 A18 15 0 0 0 32 36Z", fill: "#57482f" }), d("polygon", { points: "50,14 56,30 44,30", fill: "#c0394b" }), d("rect", { x: "30", y: "40", width: "40", height: "4", fill: "#2a1e04" })] }), r === 2 && b("g", { fill: t, children: [d("path", { d: "M33 40 Q50 22 67 40 L63 44 Q50 32 37 44Z" }), d("circle", { cx: "50", cy: "27", r: "5", fill: "#2a1e04" })] }), r === 3 && b("g", { children: [d("path", { d: "M33 42 A17 17 0 0 1 67 42 L62 42 A12 12 0 0 0 38 42Z", fill: "#2a1e04" }), d("circle", { cx: "50", cy: "28", r: "6", fill: "#2a1e04" }), d("rect", { x: "48", y: "16", width: "4", height: "10", fill: "#d9b64a", transform: "rotate(18 50 21)" })] }), a % 2 === 0 ? b("g", { stroke: "#e8e4da", strokeWidth: "3", strokeLinecap: "round", children: [d("line", { x1: "80", y1: "92", x2: "88", y2: "52" }), d("line", { x1: "83", y1: "70", x2: "92", y2: "74", stroke: "#d9b64a" })] }) : b("g", { children: [d("line", { x1: "16", y1: "94", x2: "22", y2: "46", stroke: "#7a5c2e", strokeWidth: "3.5", strokeLinecap: "round" }), d("polygon", { points: "22,32 28,48 17,48", fill: "#e8e4da" })] })] }); }
 function x0({ hero: e, compact: t }) { let n = y0[e.faction] ?? "#8a6a1f"; return b("div", { className: "hero-card overflow-hidden rounded-xl bg-[#fff8e2] text-left text-[#2a1e04]", style: { border: `3px solid ${n}` }, children: [b("div", { className: "flex items-center gap-1.5 px-2 py-1", style: { background: n }, children: [d("span", { className: "flex h-6 w-6 flex-none items-center justify-center rounded-full bg-[#fff8e2] text-sm font-black", style: { color: n }, children: e.faction }), d("span", { className: "min-w-0 flex-1 truncate font-black text-white", children: e.name })] }), b("div", { className: "hero-card-body flex gap-2 p-2", children: [d(Hl, { name: e.name, color: n, className: `hero-portrait ${t ? "h-16 w-16" : "h-20 w-20"} flex-none rounded-lg` }), b("div", { className: "min-w-0 flex-1", children: [b("p", { className: "text-sm font-black", "aria-label": `體力 ${e.hp}`, children: [d("span", { className: "text-[#c0394b]", children: "♥".repeat(e.hp) }), b("span", { className: "ml-1 text-xs text-[#7a6a4a]", children: [e.hp, " 體力・", e.pack] })] }), d("ul", { className: "mt-1 space-y-1", children: e.skills.map((a) => b("li", { className: "text-[11px] leading-snug", children: [d("span", { className: "mr-1 rounded px-1 py-px font-black text-white", style: { background: n }, children: a.name }), a.simplified && d("span", { className: "mr-1 rounded bg-[#e8ddc2] px-1 py-px font-black text-[#7a5c2e]", children: "簡化" }), d("span", { className: "font-bold text-[#4a3a20]", children: a.text })] }, a.name)) })] })] })] }); }
 var zG = { "覆蓋技": "#c0394b", "公開技": "#2f6fd0", "大絕": "#d9a514" };
-function _0({ char: e, compact: t }) { let n = b0[e.id], a = e.kind === "潛伏角色"; return b("div", { className: "hero-card overflow-hidden rounded-xl bg-[#14100c] text-left text-[#f4ecd8] ring-2 ring-black", children: [b("div", { className: "relative", children: [n ? d("img", { src: n, alt: `${e.name}肖像`, className: `w-full object-cover object-top ${t ? "aspect-[16/9]" : "aspect-[4/3]"}`, loading: "lazy", decoding: "async" }) : d(Hl, { name: e.name, color: e.color, className: "aspect-[4/3] w-full" }), d("span", { className: "absolute top-1.5 left-1.5 flex h-6 w-6 items-center justify-center rounded bg-[#fff8e2] text-[13px] font-black text-[#2a1e04] shadow", "aria-hidden": !0, children: "密" }), a && d("span", { className: "absolute top-1.5 right-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-black/55 text-[13px] shadow", "aria-label": "隱藏角色", title: "隱藏角色", children: "\uD83D\uDEE1" })] }), b("div", { className: "flex items-center justify-between gap-1 px-2 py-1", style: { background: e.color }, children: [d("span", { className: "font-black whitespace-nowrap text-white", children: e.name }), b("span", { className: "text-[10px] font-black whitespace-nowrap text-white/90", children: [e.kind, "・", e.gender] })] }), b("div", { className: "hero-card-body p-2", children: [d("ul", { className: "space-y-1", children: e.skills.map((r) => b("li", { className: "text-[11px] leading-snug", children: [b("span", { className: "mr-1 rounded px-1 py-px font-black whitespace-nowrap text-white", style: { background: zG[r.kind] ?? e.color }, children: [r.kind, "・", r.name] }), r.active ? d("span", { className: "mr-1 rounded bg-[#1f9d63] px-1 py-px font-black whitespace-nowrap text-white", children: "網站版生效" }) : d("span", { className: "mr-1 rounded bg-[#3a3226] px-1 py-px font-black whitespace-nowrap text-[#cbbd97]", children: "簡化" }), d("span", { className: "font-bold text-[#e8ddc2]", children: r.text })] }, r.name)) }), b("p", { className: "mt-1 text-[11px] leading-snug", children: [d("span", { className: "mr-1 rounded bg-[#fff8e2] px-1 py-px font-black whitespace-nowrap text-[#2a1e04]", children: "密・機密任務" }), d("span", { className: "font-bold text-[#e8ddc2]", children: e.mission })] })] })] }); }
+function _0({ char: e, compact: t }) { let n = b0[e.id], a = e.kind === "潛伏角色"; return b("div", { className: "hero-card overflow-hidden rounded-xl bg-[#14100c] text-left text-[#f4ecd8] ring-2 ring-black", children: [b("div", { className: "relative", children: [n ? d("img", { src: n, alt: `${e.name}肖像`, className: `w-full object-cover object-top ${t ? "aspect-[16/9]" : "aspect-[4/3]"}`, loading: "lazy", decoding: "async" }) : d(Hl, { name: e.name, color: e.color, className: "aspect-[4/3] w-full" }), d("span", { className: "absolute top-1.5 left-1.5 flex h-6 w-6 items-center justify-center rounded bg-[#fff8e2] text-[13px] font-black text-[#2a1e04] shadow", "aria-hidden": !0, children: "密" }), a && d("span", { className: "absolute top-1.5 right-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-black/55 text-[13px] shadow", "aria-label": "隱藏角色", title: "隱藏角色", children: "\uD83D\uDEE1" })] }), b("div", { className: "flex items-center justify-between gap-1 px-2 py-1", style: { background: e.color }, children: [d("span", { className: "font-black whitespace-nowrap text-white", children: e.name }), b("span", { className: "text-[10px] font-black whitespace-nowrap text-white/90", children: [e.kind, "・", e.gender] })] }), b("div", { className: "hero-card-body p-2", children: [d("ul", { className: "space-y-1", children: e.skills.map((r) => b("li", { className: "text-[11px] leading-snug", children: [b("span", { className: "mr-1 rounded px-1 py-px font-black whitespace-nowrap text-white", style: { background: zG[r.kind] ?? e.color }, children: [r.kind, "・", r.name] }), !r.active && d("span", { className: "mr-1 rounded bg-[#3a3226] px-1 py-px font-black whitespace-nowrap text-[#cbbd97]", children: "簡化" }), d("span", { className: "font-bold text-[#e8ddc2]", children: r.text })] }, r.name)) }), b("p", { className: "mt-1 text-[11px] leading-snug", children: [d("span", { className: "mr-1 rounded bg-[#fff8e2] px-1 py-px font-black whitespace-nowrap text-[#2a1e04]", children: "密・機密任務" }), d("span", { className: "font-bold text-[#e8ddc2]", children: e.mission })] })] })] }); }
 var BG = { sha: "對攻擊範圍內一名角色造成 1 點傷害", shan: "抵消一張【殺】", tao: "回復 1 點體力／救瀕死者", juedou: "與一名角色輪流出【殺】", nanman: "其他角色各出【殺】或受傷", wanjian: "其他角色各出【閃】或受傷", wuzhong: "摸兩張牌", chai: "棄掉一名角色一張牌", shun: "獲得距離 1 內角色一張牌", taoyuan: "所有角色回復 1 點體力", liannu: "武器：【殺】無次數限制", qinglong: "武器：攻擊範圍 3", plusHorse: "防禦馬：別人與你距離 +1", minusHorse: "進攻馬：你與別人距離 -1", bagua: "防具：判定紅色視為【閃】" };
 function $G({ t: e, color: t }) { let n = { fill: "none", stroke: t, strokeWidth: 5, strokeLinecap: "round", strokeLinejoin: "round" }; switch (e) {
     case "sha": return b("svg", { viewBox: "0 0 100 100", className: "h-full w-full", "aria-hidden": !0, children: [d("line", { x1: "24", y1: "78", x2: "70", y2: "32", ...n }), d("polygon", { points: "70,16 84,16 84,30", fill: t }), d("line", { x1: "30", y1: "62", x2: "44", y2: "76", stroke: "#8a6a1f", strokeWidth: "6", strokeLinecap: "round" })] });
@@ -17509,7 +17568,7 @@ var MSG_SKILL_COLOR_ZH = {
   "藍": "藍色主動",
   "黃": "黃色大絕"
 };
-function MsgCharCardView({ char, compact }) {
+function MsgCharCardView({ char, compact, face }) {
   const portrait = MSG_PORTRAITS[char.id];
   const hidden = char.kind === "潛伏角色";
   return /* @__PURE__ */ _jsxs("div", {
@@ -17546,9 +17605,9 @@ function MsgCharCardView({ char, compact }) {
         className: "flex items-center justify-between gap-1 px-2 py-1",
         style: { background: char.color },
         children: [
-          /* @__PURE__ */ _jsx("span", {
+          /* @__PURE__ */ _jsxs("span", {
             className: "font-black whitespace-nowrap text-white",
-            children: char.name
+            children: [char.name, face && /* @__PURE__ */ _jsx("span", { className: "ml-1 text-[10px] font-black text-[#f0d47c]", children: face })]
           }),
           /* @__PURE__ */ _jsxs("span", {
             className: "text-[10px] font-black whitespace-nowrap text-white/90",
@@ -17579,10 +17638,7 @@ function MsgCharCardView({ char, compact }) {
                     sk.name
                   ]
                 }),
-                sk.active ? /* @__PURE__ */ _jsx("span", {
-                  className: "mr-1 rounded bg-[#1f9d63] px-1 py-px font-black whitespace-nowrap text-white",
-                  children: "網站版生效"
-                }) : /* @__PURE__ */ _jsx("span", {
+                !sk.active && /* @__PURE__ */ _jsx("span", {
                   className: "mr-1 rounded bg-[#3a3226] px-1 py-px font-black whitespace-nowrap text-[#cbbd97]",
                   children: "簡化"
                 }),
@@ -18355,11 +18411,11 @@ function MsgCardView({ card, selected, onClick, small, detailed, table }) {
     children: [
       /* @__PURE__ */ _jsxs("span", {
         className: "relative block overflow-hidden",
-        style: { height: table ? 76 : detailed ? 92 : small ? 52 : 76, background: table ? "#ffffff" : undefined },
+        style: { height: table ? small ? 52 : 76 : detailed ? 92 : small ? 52 : 76, background: "#ffffff" },
         children: [
           /* @__PURE__ */ _jsx(MsgFuncArt, {
             func: card.func,
-            white: table
+            white: true
           }),
           /* @__PURE__ */ _jsx("span", {
             className: "absolute top-1.5 -right-4 rotate-45 bg-[#c0394b] px-4 py-px text-[9px] font-black tracking-widest text-white shadow",
@@ -18367,8 +18423,8 @@ function MsgCardView({ card, selected, onClick, small, detailed, table }) {
             children: card.delivery
           }),
           /* @__PURE__ */ _jsx("span", {
-            className: `absolute bottom-0.5 left-1.5 font-black ${table ? "text-[#1f1a12]" : "text-white"} ${table ? "text-[17px]" : detailed ? "text-[21px]" : small ? "text-[13px]" : "text-[17px]"}`,
-            style: { textShadow: table ? "0 1px 2px rgba(255,255,255,0.9)" : "0 1px 3px #000, 0 0 6px rgba(0,0,0,0.8)" },
+            className: `absolute bottom-0.5 left-1.5 font-black text-[#1f1a12] ${table ? small ? "text-[13px]" : "text-[17px]" : detailed ? "text-[21px]" : small ? "text-[13px]" : "text-[17px]"}`,
+            style: { textShadow: "0 1px 2px rgba(255,255,255,0.9)" },
             children: card.func
           })
         ]
@@ -18434,7 +18490,7 @@ function MsgCardView({ card, selected, onClick, small, detailed, table }) {
       })
     ]
   });
-  const cls = `relative block ${table ? "w-[96px]" : detailed ? "w-[132px]" : small ? "w-[64px]" : "w-[96px]"} flex-none overflow-hidden rounded-lg bg-[#14100c] text-left shadow ${selected ? "ring-[3px] ring-[var(--brass)] -translate-y-1.5" : "ring-1 ring-black"}`;
+  const cls = `relative block ${table ? small ? "w-[64px]" : "w-[96px]" : detailed ? "w-[132px]" : small ? "w-[64px]" : "w-[96px]"} flex-none overflow-hidden rounded-lg bg-[#14100c] text-left shadow ${selected ? "ring-[3px] ring-[var(--brass)] -translate-y-1.5" : "ring-1 ring-black"}`;
   const label = `${card.func}，${colorZh}，${card.delivery}。${info.desc}${card.probe ? `潛伏${card.probe["潛伏"]}、軍情${card.probe["軍情"]}、醬油${card.probe["醬油"]}。` : ""}${info.timing}`;
   if (onClick) {
     return /* @__PURE__ */ _jsx("button", {
@@ -18493,9 +18549,9 @@ function MsgCharMini({ char, identity, revealed }) {
         className: "block px-1.5 py-0.5",
         style: { background: char.color },
         children: [
-          /* @__PURE__ */ _jsx("span", {
+          /* @__PURE__ */ _jsxs("span", {
             className: "block truncate text-[11px] leading-tight font-black text-white",
-            children: char.name
+            children: [char.name, /* @__PURE__ */ _jsx("span", { className: "ml-0.5 text-[9px] font-black text-[#f0d47c]", children: revealed ? "（正面）" : "（反面）" })]
           }),
           /* @__PURE__ */ _jsxs("span", {
             className: "block truncate text-[9px] leading-tight font-bold text-white/90",
@@ -18531,7 +18587,7 @@ function MsgCharCovered({ picking }) {
       }),
       /* @__PURE__ */ _jsx("span", {
         className: "text-[10px] leading-tight font-black text-[#f0d47c]",
-        children: picking ? "選角中…" : "隱藏角色"
+        children: picking ? "選角中…" : "隱藏角色（反面）"
       }),
       /* @__PURE__ */ _jsx("span", {
         className: "text-[9px] leading-tight font-bold text-[#cbbd97]",
@@ -18799,7 +18855,8 @@ function RailSeat({ room, seat, player, extraPlayer, targetable, onTarget, burnC
               ]
             }),
             /* @__PURE__ */ _jsx(MsgCharCardView, {
-              char
+              char,
+              face: extraPlayer.charState === "open" ? "（正面）" : "（反面）"
             })
           ]
         })
@@ -18905,6 +18962,7 @@ function GenericBoard({ room, onMove, busy }) {
   const [msgTransmitMode, setMsgTransmitMode] = useState(false);
   const [msgDiscardPick, setMsgDiscardPick] = useState(false);
   const [msgSkillNotice, setMsgSkillNotice] = useState(null);
+  const [msgTableInfo, setMsgTableInfo] = useState(null);
   const [msgPending, setMsgPending] = useState(null);
   const msgLastClick = useRef({ id: -1, time: 0 });
   useEffect(() => {
@@ -19053,6 +19111,7 @@ function GenericBoard({ room, onMove, busy }) {
   const canTransmit = msgOpts.some((o) => o.move.type === "msgTransmit");
   const msgPlayArea = isMessage ? extra.playArea ?? [] : [];
   const msgIntel = isMessage ? extra.intel ?? null : null;
+  const msgTableInfoEntry = msgTableInfo ? [...msgPlayArea, ...msgIntel ? [msgIntel] : []].find((e) => e.key === msgTableInfo) ?? null : null;
   const msgAsk = isMessage ? extra.ask ?? null : null;
   const msgAskKey = msgAsk ? [msgAsk.kind, msgAsk.seat, extra.burnPause?.window ? `burn-${extra.burnPause.window.idx}-${extra.burnPause.window.queue.join(".")}` : extra.window ? `${extra.window.kind}-${extra.window.idx}-${extra.window.queue.join(".")}` : "", (extra.stack ?? []).length].join("-") : null;
   const msgBurnButtons = isMessage ? extra.burnButtons ?? [] : [];
@@ -19243,35 +19302,42 @@ function GenericBoard({ room, onMove, busy }) {
     return a.target !== undefined || a.guess !== undefined || a.targetCardId !== undefined;
   });
   const msgTableCard = (entry, idx) => /* @__PURE__ */ _jsxs("figure", {
-    className: "relative w-[96px] flex-none",
+    className: "relative w-[64px] flex-none",
     children: [
-      entry.card ? /* @__PURE__ */ _jsx(MsgCardView, {
-        card: entry.card,
-        detailed: entry.detailed,
-        table: true
-      }) : /* @__PURE__ */ _jsxs("span", {
-        className: "flex h-[132px] w-[96px] flex-col items-center justify-center gap-1 rounded-lg text-center ring-1 ring-black",
-        style: { background: "linear-gradient(160deg, #2e4a3a 0%, #16241c 60%, #0e1712 100%)" },
-        role: "img",
-        "aria-label": `${entry.label}，面朝下`,
-        children: [
-          /* @__PURE__ */ _jsx("span", {
-            className: "text-2xl leading-none",
-            "aria-hidden": true,
-            children: entry.kind === "transmit" ? "✉" : "?"
-          }),
-          entry.delivery && /* @__PURE__ */ _jsx("span", {
-            className: "text-[11px] font-black text-[#f0d47c]",
-            children: entry.delivery
-          }),
-          /* @__PURE__ */ _jsxs("span", {
-            className: "text-[10px] font-bold text-[#cbbd97]",
-            children: [
-              "面朝下",
-              entry.count ? `・${entry.count} 張` : ""
-            ]
-          })
-        ]
+      /* @__PURE__ */ _jsx("button", {
+        type: "button",
+        onClick: () => setMsgTableInfo((cur) => cur === entry.key ? null : entry.key),
+        "aria-expanded": msgTableInfo === entry.key,
+        "aria-label": `查看資訊：${entry.label}${entry.purpose ? `，${entry.purpose}` : ""}`,
+        className: `block w-[64px] rounded-lg text-left ${msgTableInfo === entry.key ? "ring-2 ring-[#f0d47c]" : ""}`,
+        children: entry.card ? /* @__PURE__ */ _jsx(MsgCardView, {
+          card: entry.card,
+          small: true,
+          table: true
+        }) : /* @__PURE__ */ _jsxs("span", {
+          className: "flex h-[88px] w-[64px] flex-col items-center justify-center gap-1 rounded-lg text-center ring-1 ring-black",
+          style: { background: "linear-gradient(160deg, #2e4a3a 0%, #16241c 60%, #0e1712 100%)" },
+          role: "img",
+          "aria-label": `${entry.label}，面朝下`,
+          children: [
+            /* @__PURE__ */ _jsx("span", {
+              className: "text-xl leading-none",
+              "aria-hidden": true,
+              children: entry.kind === "transmit" ? "✉" : "?"
+            }),
+            entry.delivery && /* @__PURE__ */ _jsx("span", {
+              className: "text-[10px] font-black text-[#f0d47c]",
+              children: entry.delivery
+            }),
+            /* @__PURE__ */ _jsxs("span", {
+              className: "text-[9px] font-bold text-[#cbbd97]",
+              children: [
+                "面朝下",
+                entry.count ? `・${entry.count} 張` : ""
+              ]
+            })
+          ]
+        })
       }),
       idx !== null && idx !== undefined && /* @__PURE__ */ _jsx("span", {
         className: "absolute -top-1 -left-1 flex h-4 w-4 items-center justify-center rounded-full bg-[#f0d47c] text-[9px] font-black text-[#2a1a00] ring-1 ring-black/50",
@@ -19279,7 +19345,7 @@ function GenericBoard({ room, onMove, busy }) {
         children: idx + 1
       }),
       /* @__PURE__ */ _jsxs("figcaption", {
-        className: "mt-1 text-center text-[10px] leading-tight",
+        className: "mt-1 text-center text-[9px] leading-tight break-words",
         children: [
           /* @__PURE__ */ _jsx("span", {
             className: "block font-black text-[#e8ddc2]",
@@ -19292,10 +19358,6 @@ function GenericBoard({ room, onMove, busy }) {
           entry.status && /* @__PURE__ */ _jsx("span", {
             className: "block font-bold text-[#f0d47c]",
             children: entry.status
-          }),
-          entry.detail && /* @__PURE__ */ _jsx("span", {
-            className: "block font-bold text-[#cbbd97]",
-            children: entry.detail
           })
         ]
       })
@@ -19589,14 +19651,14 @@ function GenericBoard({ room, onMove, busy }) {
             ]
           }),
           extra.kind === "message" && /* @__PURE__ */ _jsxs("section", {
-            className: "flex-none rounded-2xl bg-black/30 px-2 py-2 ring-1 ring-white/10",
+            className: "w-full max-w-full min-w-0 flex-none overflow-hidden rounded-2xl bg-black/30 px-1.5 py-2 ring-1 ring-white/10 sm:px-2",
             "aria-label": "中央出牌區",
             children: [
               /* @__PURE__ */ _jsxs("div", {
-                className: "flex items-start gap-2",
+                className: "flex min-w-0 items-start gap-1.5",
                 children: [
                   /* @__PURE__ */ _jsxs("div", {
-                    className: "min-w-0 flex-1",
+                    className: "min-w-0 flex-1 overflow-hidden",
                     children: [
                       /* @__PURE__ */ _jsxs("div", {
                         className: "mb-1 flex items-center justify-between gap-2 px-0.5",
@@ -19612,17 +19674,18 @@ function GenericBoard({ room, onMove, busy }) {
                         ]
                       }),
                       msgPlayArea.length > 0 ? /* @__PURE__ */ _jsx("div", {
-                        className: "flex flex-wrap items-start justify-center gap-1.5",
-                        "aria-label": "出牌順序",
+                        className: "flex flex-nowrap items-start gap-1.5 overflow-x-auto px-0.5 pt-1 pb-1",
+                        style: { WebkitOverflowScrolling: "touch", scrollbarWidth: "thin" },
+                        "aria-label": "出牌順序，可左右滑動",
                         children: msgPlayArea.map((entry, idx) => msgTableCard(entry, idx))
                       }) : /* @__PURE__ */ _jsx("div", {
-                        className: "flex h-[132px] items-center justify-center rounded-xl border border-dashed border-white/20 px-3 text-center text-xs font-black text-[#cbbd97]",
+                        className: "flex h-[104px] items-center justify-center rounded-xl border border-dashed border-white/20 px-3 text-center text-xs font-black text-[#cbbd97]",
                         children: "尚無出牌，打出的牌會依序放在這裡，情報接收後清空"
                       })
                     ]
                   }),
                   /* @__PURE__ */ _jsxs("div", {
-                    className: "w-[104px] flex-none rounded-xl bg-black/35 px-1 py-1.5 ring-1 ring-[#f0d47c]/40",
+                    className: "w-[76px] flex-none rounded-xl bg-black/35 px-1 py-1.5 ring-1 ring-[#f0d47c]/40",
                     "aria-label": "目前情報",
                     children: [
                       /* @__PURE__ */ _jsx("h3", {
@@ -19633,15 +19696,79 @@ function GenericBoard({ room, onMove, busy }) {
                         className: "flex justify-center",
                         children: msgTableCard(msgIntel, null)
                       }) : /* @__PURE__ */ _jsx("div", {
-                        className: "mx-auto flex h-[132px] w-[96px] items-center justify-center rounded-lg border border-dashed border-white/20 px-2 text-center text-[11px] font-black text-[#cbbd97]",
+                        className: "mx-auto flex h-[88px] w-[64px] items-center justify-center rounded-lg border border-dashed border-white/20 px-1 text-center text-[10px] font-black text-[#cbbd97]",
                         children: "尚無傳遞中的情報"
                       })
                     ]
                   })
                 ]
               }),
+              msgTableInfoEntry && /* @__PURE__ */ _jsxs("div", {
+                className: "mt-1.5 flex min-w-0 items-start gap-2 rounded-xl bg-black/45 p-2 ring-1 ring-[#f0d47c]/50",
+                role: "status",
+                "aria-label": "卡牌資訊",
+                children: [
+                  msgTableInfoEntry.card ? /* @__PURE__ */ _jsx(MsgCardView, {
+                    card: msgTableInfoEntry.card,
+                    detailed: true,
+                    table: true
+                  }) : /* @__PURE__ */ _jsxs("span", {
+                    className: "flex h-[132px] w-[96px] flex-none flex-col items-center justify-center gap-1 rounded-lg text-center ring-1 ring-black",
+                    style: { background: "linear-gradient(160deg, #2e4a3a 0%, #16241c 60%, #0e1712 100%)" },
+                    role: "img",
+                    "aria-label": `${msgTableInfoEntry.label}，面朝下`,
+                    children: [
+                      /* @__PURE__ */ _jsx("span", {
+                        className: "text-2xl leading-none",
+                        "aria-hidden": true,
+                        children: msgTableInfoEntry.kind === "transmit" ? "✉" : "?"
+                      }),
+                      msgTableInfoEntry.delivery && /* @__PURE__ */ _jsx("span", {
+                        className: "text-[11px] font-black text-[#f0d47c]",
+                        children: msgTableInfoEntry.delivery
+                      }),
+                      /* @__PURE__ */ _jsx("span", {
+                        className: "text-[10px] font-bold text-[#cbbd97]",
+                        children: "面朝下"
+                      })
+                    ]
+                  }),
+                  /* @__PURE__ */ _jsxs("div", {
+                    className: "min-w-0 flex-1 text-left",
+                    children: [
+                      /* @__PURE__ */ _jsx("p", {
+                        className: "text-xs leading-snug font-black break-words text-[#e8ddc2]",
+                        children: msgTableInfoEntry.label
+                      }),
+                      msgTableInfoEntry.purpose && /* @__PURE__ */ _jsx("p", {
+                        className: "mt-0.5 text-xs leading-snug font-black break-words text-[#ff7a7a]",
+                        children: msgTableInfoEntry.purpose
+                      }),
+                      msgTableInfoEntry.status && /* @__PURE__ */ _jsx("p", {
+                        className: "mt-0.5 text-[11px] leading-snug font-bold break-words text-[#f0d47c]",
+                        children: msgTableInfoEntry.status
+                      }),
+                      msgTableInfoEntry.detail && /* @__PURE__ */ _jsx("p", {
+                        className: "mt-0.5 text-[11px] leading-snug font-bold break-words text-[#cbbd97]",
+                        children: msgTableInfoEntry.detail
+                      }),
+                      !msgTableInfoEntry.card && /* @__PURE__ */ _jsx("p", {
+                        className: "mt-0.5 text-[11px] leading-snug font-bold text-[#cbbd97]",
+                        children: "卡面朝下，內容不公開。"
+                      })
+                    ]
+                  }),
+                  /* @__PURE__ */ _jsx("button", {
+                    type: "button",
+                    "aria-label": "關閉卡牌資訊",
+                    onClick: () => setMsgTableInfo(null),
+                    className: "flex-none rounded-full bg-black/40 px-2 py-0.5 text-[11px] font-black text-[#e8ddc2]",
+                    children: "✕"
+                  })
+                ]
+              }),
               extra.truth && /* @__PURE__ */ _jsxs("div", {
-                className: "mt-1.5",
+                className: "mt-1.5 min-w-0 overflow-hidden",
                 children: [
                   /* @__PURE__ */ _jsxs("p", {
                     className: "mb-1 text-center text-xs font-black text-[#f0d47c]",
@@ -19652,11 +19779,14 @@ function GenericBoard({ room, onMove, busy }) {
                     ]
                   }),
                   /* @__PURE__ */ _jsx("div", {
-                    className: "flex flex-wrap justify-center gap-1.5 pb-1",
+                    className: "flex flex-nowrap justify-start gap-1.5 overflow-x-auto px-0.5 pb-1 sm:justify-center",
+                    style: { WebkitOverflowScrolling: "touch", scrollbarWidth: "thin" },
+                    "aria-label": "真偽莫辨翻開的牌，可左右滑動",
                     children: extra.truth.cards.map((c, idx) => {
                       const o = msgOpts.find((x) => x.move.type === "msgTruthPick" && Number(optArgs(x).idx) === idx);
                       return /* @__PURE__ */ _jsx(MsgCardView, {
                         card: c,
+                        small: true,
                         table: true,
                         onClick: o && !busy ? () => execMsg(o) : undefined
                       }, c.id);
