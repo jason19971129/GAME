@@ -18321,82 +18321,17 @@ function MsgFuncArt({ func, white }) {
     viewBox: "0 0 100 92",
     className: "block h-full w-full",
     "aria-hidden": true,
+    strokeLinecap: "round",
+    strokeLinejoin: "round",
     children: [
-      /* @__PURE__ */ _jsx("rect", {
-        width: "100",
-        height: "92",
-        fill: white ? "#ffffff" : "#241d14"
-      }),
-      /* @__PURE__ */ _jsx("circle", {
-        cx: "84",
-        cy: "14",
-        r: "9",
-        fill: white ? "#f5d67a" : "#f0d47c",
-        opacity: "0.85"
-      }),
-      /* @__PURE__ */ _jsxs("g", {
-        fill: white ? "#e9e2d2" : "#171208",
-        children: [
-          /* @__PURE__ */ _jsx("rect", {
-            x: "0",
-            y: "58",
-            width: "16",
-            height: "34"
-          }),
-          /* @__PURE__ */ _jsx("rect", {
-            x: "14",
-            y: "48",
-            width: "13",
-            height: "44"
-          }),
-          /* @__PURE__ */ _jsx("rect", {
-            x: "74",
-            y: "52",
-            width: "12",
-            height: "40"
-          }),
-          /* @__PURE__ */ _jsx("rect", {
-            x: "86",
-            y: "62",
-            width: "14",
-            height: "30"
-          })
-        ]
-      }),
-      /* @__PURE__ */ _jsxs("g", {
-        fill: "#f0d47c",
-        opacity: "0.8",
-        children: [
-          /* @__PURE__ */ _jsx("rect", {
-            x: "4",
-            y: "64",
-            width: "3",
-            height: "4"
-          }),
-          /* @__PURE__ */ _jsx("rect", {
-            x: "18",
-            y: "56",
-            width: "3",
-            height: "4"
-          }),
-          /* @__PURE__ */ _jsx("rect", {
-            x: "78",
-            y: "60",
-            width: "3",
-            height: "4"
-          }),
-          /* @__PURE__ */ _jsx("rect", {
-            x: "90",
-            y: "68",
-            width: "3",
-            height: "4"
-          })
-        ]
-      }),
+      /* @__PURE__ */ _jsx("circle", { cx: "16", cy: "16", r: "3", fill: "#ffffff", opacity: "0.55" }),
+      /* @__PURE__ */ _jsx("circle", { cx: "86", cy: "22", r: "2.4", fill: "#ffffff", opacity: "0.45" }),
+      /* @__PURE__ */ _jsx("circle", { cx: "78", cy: "70", r: "2", fill: "#ffffff", opacity: "0.35" }),
       motif
     ]
   });
 }
+
 function MsgCardView({ card, selected, onClick, small, detailed, table }) {
   const baseInfo = MSG_FUNC_INFO[card.func] ?? { desc: "", timing: "" };
   const styleNo = card.func === "公開文本" ? (card.publicStyle ?? 0) + 1 : card.probeStyle !== undefined ? card.probeStyle + 1 : null;
@@ -18411,11 +18346,11 @@ function MsgCardView({ card, selected, onClick, small, detailed, table }) {
     children: [
       /* @__PURE__ */ _jsxs("span", {
         className: "relative block overflow-hidden",
-        style: { height: table ? small ? 52 : 76 : detailed ? 92 : small ? 52 : 76, background: "#ffffff" },
+        style: { height: table ? small ? 52 : 76 : detailed ? 92 : small ? 52 : 76 },
         children: [
           /* @__PURE__ */ _jsx(MsgFuncArt, {
             func: card.func,
-            white: true
+            white: false
           }),
           /* @__PURE__ */ _jsx("span", {
             className: "absolute top-1.5 -right-4 rotate-45 bg-[#c0394b] px-4 py-px text-[9px] font-black tracking-widest text-white shadow",
@@ -18423,15 +18358,14 @@ function MsgCardView({ card, selected, onClick, small, detailed, table }) {
             children: card.delivery
           }),
           /* @__PURE__ */ _jsx("span", {
-            className: `absolute bottom-0.5 left-1 rounded bg-white/90 px-1 font-black text-[#1f1a12] shadow-sm ${table ? small ? "text-[13px]" : "text-[17px]" : detailed ? "text-[21px]" : small ? "text-[13px]" : "text-[17px]"}`,
-            style: { textShadow: "0 1px 2px rgba(255,255,255,0.9)" },
+            className: `absolute bottom-0.5 left-1.5 font-black text-white ${table ? small ? "text-[13px]" : "text-[17px]" : detailed ? "text-[21px]" : small ? "text-[13px]" : "text-[17px]"}`,
+            style: { textShadow: "0 1px 3px rgba(0,0,0,0.55)" },
             children: card.func
           })
         ]
       }),
       /* @__PURE__ */ _jsxs("span", {
         className: `block text-left text-white ${detailed ? "px-2 py-1.5" : "px-1.5 py-1"}`,
-        style: { background: band },
         children: [
           small && card.probe ? /* @__PURE__ */ _jsxs("span", {
             className: "block text-[8px] leading-tight font-black",
@@ -18490,7 +18424,7 @@ function MsgCardView({ card, selected, onClick, small, detailed, table }) {
       })
     ]
   });
-  const cls = `relative block ${table ? small ? "w-[64px]" : "w-[96px]" : detailed ? "w-[132px]" : small ? "w-[64px]" : "w-[96px]"} flex-none overflow-hidden rounded-lg bg-[#14100c] text-left shadow ${selected ? "ring-[3px] ring-[var(--brass)] -translate-y-1.5" : "ring-1 ring-black"}`;
+  const cls = `relative block ${table ? small ? "w-[64px]" : "w-[96px]" : detailed ? "w-[132px]" : small ? "w-[64px]" : "w-[96px]"} flex-none overflow-hidden rounded-xl text-left shadow ${selected ? "ring-[3px] ring-[var(--brass)] -translate-y-1.5" : "ring-1 ring-black/40"}`;
   const label = `${card.func}，${colorZh}，${card.delivery}。${info.desc}${card.probe ? `潛伏${card.probe["潛伏"]}、軍情${card.probe["軍情"]}、醬油${card.probe["醬油"]}。` : ""}${info.timing}`;
   if (onClick) {
     return /* @__PURE__ */ _jsx("button", {
@@ -18500,11 +18434,13 @@ function MsgCardView({ card, selected, onClick, small, detailed, table }) {
       "aria-label": label,
       title: label,
       className: cls,
+      style: { background: band },
       children: body
     });
   }
   return /* @__PURE__ */ _jsx("span", {
     className: cls,
+    style: { background: band },
     role: "img",
     "aria-label": label,
     title: label,
