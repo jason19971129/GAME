@@ -11056,18 +11056,22 @@ function teleSimilar(a, b) { a = String(a ?? "").trim(), b = String(b ?? "").tri
     return !0; let shared = [...new Set(x)].filter((c) => y.includes(c)).length; return shared >= 2 && shared / Math.min(x.length, y.length) >= 0.5; }
 function hw(e) { let t = e.g, n = e.seats.length; if (t.chainIdx += 1, t.chainIdx >= n)
     t.chainIdx = 0, t.step += 1, e.round = t.step; if (t.step >= (n % 2 === 0 ? n + 1 : n)) {
-    t.reveal = !0;
-    let a = [];
-    t.chains.forEach((o, s) => { let l = o[0]?.text ?? "", p = o[o.length - 1]; if (p?.kind === "guess" && teleSimilar(p.text, l))
-        t.scores[s] += 2, t.scores[p.by] += 2, a.push(`${P(e, s)} 的「${l}」成功傳到最後！`);
-    else
-        a.push(`${P(e, s)} 的「${l}」最後變成「${p?.text ?? "一幅畫"}」`); o.forEach((u) => { if (u.kind === "guess" && teleSimilar(u.text, l) && u !== p)
-        t.scores[u.by] += 1; }); });
-    let r = Math.max(...t.scores), i = t.scores.map((o, s) => o === r ? s : -1).filter((o) => o >= 0);
-    Rt(e, i, `${a.join("；")}。分數：${e.seats.map((o, s) => `${P(e, s)} ${t.scores[s]}`).join("、")}`);
+    t.reveal = !0, t.similar = {}, t.voteQueue = [], t.chains.forEach((o, s) => { let l = o[0]?.text ?? ""; o.forEach((u, ui) => { if (u.kind === "guess" && u.text !== l)
+        t.voteQueue.push({ chain: s, entry: ui, word: l, guess: u.text, by: u.by }); }); }), t.voteIdx = 0, t.voter = 0, t.votes = {};
+    if (t.voteQueue.length) { _e(e, 0); return; }
+    teleScore(e);
     return;
 } Gw(e); }
-function _O(e, t, n) { let a = e.g, r = ta(n), i = a.chains[a.chainIdx], o = a.step % 2 === 1; if (n.type === "teleDraw" && o) {
+function teleScore(e) { let t = e.g, a = [];
+    t.chains.forEach((o, s) => { let l = o[0]?.text ?? "", p = o[o.length - 1], pi = o.length - 1, hit = (u, ui) => u.text === l || t.similar?.[`${s}:${ui}`]; if (p?.kind === "guess" && hit(p, pi))
+        t.scores[s] += 2, t.scores[p.by] += 2, a.push(`${P(e, s)} 的「${l}」成功傳到最後！`);
+    else
+        a.push(`${P(e, s)} 的「${l}」最後變成「${p?.text ?? "一幅畫"}」`); o.forEach((u, ui) => { if (u.kind === "guess" && hit(u, ui) && u !== p)
+        t.scores[u.by] += 1; }); });
+    let r = Math.max(...t.scores), i = t.scores.map((o, s) => o === r ? s : -1).filter((o) => o >= 0);
+    Rt(e, i, `${a.join("；")}。分數：${e.seats.map((o, s) => `${P(e, s)} ${t.scores[s]}`).join("、")}`); }
+function _O(e, t, n) { let a = e.g, r = ta(n), i = a.chains[a.chainIdx], o = a.step % 2 === 1; if (n.type === "teleVote" && a.voteQueue?.length && a.voteIdx < a.voteQueue.length) { let q = a.voteQueue[a.voteIdx], key = `${q.chain}:${q.entry}`; a.votes[key] ??= {}, a.votes[key][t] = !!r.yes, a.voter += 1; if (a.voter >= e.seats.length) { if (e.seats.every((_, si) => a.votes[key][si]))
+        a.similar[key] = !0; a.voteIdx += 1, a.voter = 0; if (a.voteIdx >= a.voteQueue.length) { teleScore(e); return; } } _e(e, a.voter); return; } if (n.type === "teleDraw" && o) {
     let s = vw(r.strokes);
     if (!s.length)
         throw Error("先畫點東西再送出");
@@ -11081,8 +11085,8 @@ function _O(e, t, n) { let a = e.g, r = ta(n), i = a.chains[a.chainIdx], o = a.s
     i.push({ kind: "guess", text: s, by: t }), hw(e);
     return;
 } throw Error("現在不能這樣做"); }
-function kO(e, t) { let n = e.g, a = n.chains[n.chainIdx]; if (n.step % 2 === 1) { let s = a[a.length - 1]?.text ?? "", l = br(s) || hr.find((i) => s && (s.includes(i.word) || i.word.includes(s))) || hr.find((i) => [...s].some((o) => i.word.includes(o))), o = 1, r = e.seats.length; if (n.step + 1 === r - 1) { let u = (n.chainIdx + n.step + 1) % r, h = n.scores[t]; if ((n.scores[n.chainIdx] >= h + 4 || n.scores[u] >= h + 4) && Ui(e, t) === "hard") o = 0.35; else if ((n.scores[n.chainIdx] >= h + 6 || n.scores[u] >= h + 6) && Ui(e, t) === "normal") o = 0.55; } return { type: "teleDraw", args: { strokes: l ? pgDraw(l.draw, Ui(e, t), o) : kw(), templateWord: "" } }; } let i = a[a.length - 1]; return { type: "teleGuess", args: { text: pgGuess(i?.strokes || [], Ui(e, t)) } }; }
-function vO(e, t) { let n = e.g, a = e.acting ?? 0, r = na(e); r.forEach((p, u) => { p.lines.push(`${n.scores[u]} 分`); }); let i = n.step % 2 === 1, o = n.chains[n.chainIdx], s = o?.[o.length - 1], l = t.includes(a) && e.phase === "playing"; return { prompt: e.phase === "finished" ? "全部傳完了，看看每條鏈變成了什麼！" : `第 ${n.step} 傳（共 ${e.seats.length % 2 === 0 ? e.seats.length : e.seats.length - 1} 傳）：${P(e, a)} ${i ? "正在畫" : "正在猜"}`, myPrompt: l ? i ? `把「${s?.text ?? ""}」畫出來（不要寫字）` : "看圖猜這是什麼詞" : null, center: e.phase === "finished" ? n.chains.map((p, u) => `${P(e, u)} 的鏈：${p.map((m) => m.kind === "draw" ? "\uD83D\uDDBC" : `「${m.text}」`).join(" → ")}`) : ["詞會一路傳下去，最後猜中原詞的人和出題者得分"], players: r, options: [], extra: { kind: "telestrations", mode: i ? "draw" : "guess", strokes: l && !i && s?.kind === "draw" ? s.strokes : [], canAct: l, revealChains: e.phase === "finished" ? n.chains.map((p) => p.map((u) => ({ kind: u.kind, text: u.text ?? null, strokes: u.strokes ?? null, by: P(e, u.by) }))) : null } }; }
+function kO(e, t) { let n = e.g; if (n.voteQueue?.length && n.voteIdx < n.voteQueue.length) { let q = n.voteQueue[n.voteIdx]; return { type: "teleVote", args: { yes: teleSimilar(q.guess, q.word) } }; } let a = n.chains[n.chainIdx]; if (n.step % 2 === 1) { let s = a[a.length - 1]?.text ?? "", l = br(s) || hr.find((i) => s && (s.includes(i.word) || i.word.includes(s))) || hr.find((i) => [...s].some((o) => i.word.includes(o))), o = 1, r = e.seats.length; if (n.step + 1 === r - 1) { let u = (n.chainIdx + n.step + 1) % r, h = n.scores[t]; if ((n.scores[n.chainIdx] >= h + 4 || n.scores[u] >= h + 4) && Ui(e, t) === "hard") o = 0.35; else if ((n.scores[n.chainIdx] >= h + 6 || n.scores[u] >= h + 6) && Ui(e, t) === "normal") o = 0.55; } return { type: "teleDraw", args: { strokes: l ? pgDraw(l.draw, Ui(e, t), o) : kw(), templateWord: "" } }; } let i = a[a.length - 1]; return { type: "teleGuess", args: { text: pgGuess(i?.strokes || [], Ui(e, t)) } }; }
+function vO(e, t) { let n = e.g, a = e.acting ?? 0, r = na(e); r.forEach((p, u) => { p.lines.push(`${n.scores[u]} 分`); }); let i = n.step % 2 === 1, o = n.chains[n.chainIdx], s = o?.[o.length - 1], l = t.includes(a) && e.phase === "playing"; let vq = n.voteQueue?.length && n.voteIdx < n.voteQueue.length ? n.voteQueue[n.voteIdx] : null; return { prompt: vq ? `結算前判斷相近詞（${n.voteIdx + 1}/${n.voteQueue.length}）：原詞「${vq.word}」，${P(e, vq.by)} 猜「${vq.guess}」，意思相通嗎？全員同意才算得分。現在換 ${P(e, a)} 判斷` : e.phase === "finished" ? "全部傳完了，看看每條鏈變成了什麼！" : `第 ${n.step} 傳（共 ${e.seats.length % 2 === 0 ? e.seats.length : e.seats.length - 1} 傳）：${P(e, a)} ${i ? "正在畫" : "正在猜"}`, myPrompt: vq ? l ? `「${vq.guess}」和原詞「${vq.word}」意思相通嗎？` : null : l ? i ? `把「${s?.text ?? ""}」畫出來（不要寫字）` : "看圖猜這是什麼詞" : null, center: e.phase === "finished" ? n.chains.map((p, u) => `${P(e, u)} 的鏈：${p.map((m) => m.kind === "draw" ? "\uD83D\uDDBC" : `「${m.text}」`).join(" → ")}`) : ["詞會一路傳下去，最後猜中原詞的人和出題者得分"], players: r, options: vq && l ? [J("算相通意思", "teleVote", { yes: !0 }), J("不算", "teleVote", { yes: !1 })] : [], extra: { kind: "telestrations", mode: vq ? "vote" : i ? "draw" : "guess", strokes: l && !i && s?.kind === "draw" ? s.strokes : [], canAct: l, revealChains: e.phase === "finished" || vq ? n.chains.map((p) => p.map((u) => ({ kind: u.kind, text: u.text ?? null, strokes: u.strokes ?? null, by: P(e, u.by) }))) : null } }; }
 function LO(e) { let t = e.seats.length, n = Je(e.seats.map((r, i) => i)), a = Je(hr.map((r) => r.word)); e.g = { banner: null, scores: e.seats.map(() => 0), roundIdx: 0, totalRounds: t, kingOrder: n, words: a, king: n[0], word: a[0], phase: "clue", clues: {}, clueQueue: [], votes: {}, voteQueue: [], guessOptions: [], lastReveal: "" }, Dw(e), U(e, "瞎掰王開始！每輪有一位瞎掰王不知道題目，其他人給提示，投票抓出瞎掰王。", "info"); }
 function Dw(e) { let t = e.g, n = e.seats.length; t.king = t.kingOrder[t.roundIdx % n], t.word = t.words[t.roundIdx % t.words.length], t.phase = "clue", t.clues = {}, t.votes = {}, t.clueQueue = Array.from({ length: n }, (a, r) => (t.king + 1 + r) % n), e.round = t.roundIdx + 1, _e(e, t.clueQueue[0]); }
 function CO(e) { let t = e.g; if (t.roundIdx += 1, t.roundIdx >= t.totalRounds) {
