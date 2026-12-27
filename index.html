@@ -11048,14 +11048,20 @@ function wO(e, t) { let n = e.g, a = e.acting ?? 0, r = na(e); return r.forEach(
 function yO(e) { let t = e.seats.length, n = Je(hr.map((a) => a.word)).slice(0, t); e.g = { banner: null, chains: n.map((a, r) => [{ kind: "word", text: a, by: r }]), step: 1, chainIdx: 0, scores: e.seats.map(() => 0), reveal: !1 }, Gw(e), U(e, "傳情畫意開始！每人拿到一個詞，畫給下一位猜，猜完再畫，一路傳下去。", "info"); }
 function xO(e) { let t = e.g, n = e.seats.length; return (t.chainIdx + t.step - (n % 2 === 0 ? 1 : 0)) % n; }
 function Gw(e) { _e(e, xO(e)); }
+var teleSyn = { "太陽": ["日頭", "陽光", "日"], "月亮": ["月", "月球", "明月"], "房子": ["房屋", "家", "屋子", "建築", "房"], "樹": ["樹木", "大樹", "木"], "貓": ["貓咪", "小貓", "喵"], "狗": ["狗狗", "小狗", "犬"], "魚": ["魚兒", "金魚"], "鳥": ["小鳥", "鳥兒"], "船": ["船隻", "輪船", "帆船", "小船"], "汽車": ["車子", "車", "轎車", "小汽車"], "蘋果": ["果"], "花": ["花朵", "鮮花", "小花"], "雨傘": ["傘", "雨具"], "鑰匙": ["鑰", "鎖匙", "key"], "眼鏡": ["鏡", "墨鏡"], "帽子": ["帽", "草帽"], "雪人": ["雪"], "火箭": ["飛彈", "太空船"], "杯子": ["杯", "水杯", "茶杯"], "星星": ["星", "星球"], "愛心": ["心", "心形", "愛"], "山": ["山峰", "大山", "高山"], "橋": ["橋樑", "大橋", "吊橋"], "冰淇淋": ["冰淇", "雪糕", "冰棒", "霜淇淋"], "腳踏車": ["單車", "自行車", "腳踏", "鐵馬"], "時鐘": ["鐘", "鬧鐘", "時"], "香蕉": ["蕉"], "蝴蝶": ["蝶", "蝴"] };
+function teleSimilar(a, b) { a = String(a ?? "").trim(), b = String(b ?? "").trim(); if (!a || !b)
+    return !1; if (a === b)
+    return !0; if ((teleSyn[a] ?? []).includes(b) || (teleSyn[b] ?? []).includes(a))
+    return !0; let x = a.replace(/[的了子兒]/g, ""), y = b.replace(/[的了子兒]/g, ""); if (x && y && (x.includes(y) || y.includes(x)))
+    return !0; let shared = [...new Set(x)].filter((c) => y.includes(c)).length; return shared >= 2 && shared / Math.min(x.length, y.length) >= 0.5; }
 function hw(e) { let t = e.g, n = e.seats.length; if (t.chainIdx += 1, t.chainIdx >= n)
     t.chainIdx = 0, t.step += 1, e.round = t.step; if (t.step >= (n % 2 === 0 ? n + 1 : n)) {
     t.reveal = !0;
     let a = [];
-    t.chains.forEach((o, s) => { let l = o[0]?.text ?? "", p = o[o.length - 1]; if (p?.kind === "guess" && p.text === l)
+    t.chains.forEach((o, s) => { let l = o[0]?.text ?? "", p = o[o.length - 1]; if (p?.kind === "guess" && teleSimilar(p.text, l))
         t.scores[s] += 2, t.scores[p.by] += 2, a.push(`${P(e, s)} 的「${l}」成功傳到最後！`);
     else
-        a.push(`${P(e, s)} 的「${l}」最後變成「${p?.text ?? "一幅畫"}」`); o.forEach((u) => { if (u.kind === "guess" && u.text === l && u !== p)
+        a.push(`${P(e, s)} 的「${l}」最後變成「${p?.text ?? "一幅畫"}」`); o.forEach((u) => { if (u.kind === "guess" && teleSimilar(u.text, l) && u !== p)
         t.scores[u.by] += 1; }); });
     let r = Math.max(...t.scores), i = t.scores.map((o, s) => o === r ? s : -1).filter((o) => o >= 0);
     Rt(e, i, `${a.join("；")}。分數：${e.seats.map((o, s) => `${P(e, s)} ${t.scores[s]}`).join("、")}`);
