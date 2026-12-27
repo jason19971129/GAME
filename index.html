@@ -11056,21 +11056,23 @@ function teleSimilar(a, b) { a = String(a ?? "").trim(), b = String(b ?? "").tri
     return !0; let shared = [...new Set(x)].filter((c) => y.includes(c)).length; return shared >= 2 && shared / Math.min(x.length, y.length) >= 0.5; }
 function hw(e) { let t = e.g, n = e.seats.length; if (t.chainIdx += 1, t.chainIdx >= n)
     t.chainIdx = 0, t.step += 1, e.round = t.step; if (t.step >= (n % 2 === 0 ? n + 1 : n)) {
-    t.reveal = !0, t.similar = {}, t.voteQueue = [], t.chains.forEach((o, s) => { let l = o[0]?.text ?? ""; o.forEach((u, ui) => { if (u.kind === "guess" && u.text !== l)
-        t.voteQueue.push({ chain: s, entry: ui, word: l, guess: u.text, by: u.by }); }); }), t.voteIdx = 0, t.voter = 0, t.votes = {};
+    t.reveal = !0, t.similar = {}, t.voteQueue = [], t.chains.forEach((o, s) => { let l = o[0]?.text ?? "", prev = l; o.forEach((u, ui) => { if (u.kind === "guess") { if (u.text !== prev)
+        t.voteQueue.push({ chain: s, entry: ui, word: prev, guess: u.text, by: u.by }); if (ui === o.length - 1 && u.text !== l && prev !== l)
+        t.voteQueue.push({ chain: s, entry: ui, bonus: !0, word: l, guess: u.text, by: u.by }); prev = u.text; } }); }), t.voteIdx = 0, t.voter = 0, t.votes = {};
     if (t.voteQueue.length) { _e(e, 0); return; }
     teleScore(e);
     return;
 } Gw(e); }
 function teleScore(e) { let t = e.g, a = [];
-    t.chains.forEach((o, s) => { let l = o[0]?.text ?? "", p = o[o.length - 1], pi = o.length - 1, hit = (u, ui) => u.text === l || t.similar?.[`${s}:${ui}`]; if (p?.kind === "guess" && hit(p, pi))
-        t.scores[s] += 2, t.scores[p.by] += 2, a.push(`${P(e, s)} 的「${l}」成功傳到最後！`);
+    t.chains.forEach((o, s) => { let l = o[0]?.text ?? "", prev = l, drawer = s; o.forEach((u, ui) => { if (u.kind === "draw")
+        drawer = u.by; if (u.kind === "guess") { if (u.text === prev || t.similar?.[`${s}:${ui}`])
+            t.scores[drawer] += 1, t.scores[u.by] += 1; prev = u.text; } }); let p = o[o.length - 1], pi = o.length - 1; if (p?.kind === "guess" && (p.text === l || t.similar?.[`${s}:${pi}`] && o[pi - 2]?.text === l || t.similar?.[`${s}:${pi}:bonus`]))
+        t.scores[s] += 1, t.scores[p.by] += 1, a.push(`${P(e, s)} 的「${l}」成功傳到最後！`);
     else
-        a.push(`${P(e, s)} 的「${l}」最後變成「${p?.text ?? "一幅畫"}」`); o.forEach((u, ui) => { if (u.kind === "guess" && hit(u, ui) && u !== p)
-        t.scores[u.by] += 1; }); });
+        a.push(`${P(e, s)} 的「${l}」最後變成「${p?.text ?? "一幅畫"}」`); });
     let r = Math.max(...t.scores), i = t.scores.map((o, s) => o === r ? s : -1).filter((o) => o >= 0);
     Rt(e, i, `${a.join("；")}。分數：${e.seats.map((o, s) => `${P(e, s)} ${t.scores[s]}`).join("、")}`); }
-function _O(e, t, n) { let a = e.g, r = ta(n), i = a.chains[a.chainIdx], o = a.step % 2 === 1; if (n.type === "teleVote" && a.voteQueue?.length && a.voteIdx < a.voteQueue.length) { let q = a.voteQueue[a.voteIdx], key = `${q.chain}:${q.entry}`; a.votes[key] ??= {}, a.votes[key][t] = !!r.yes, a.voter += 1; if (a.voter >= e.seats.length) { if (e.seats.every((_, si) => a.votes[key][si]))
+function _O(e, t, n) { let a = e.g, r = ta(n), i = a.chains[a.chainIdx], o = a.step % 2 === 1; if (n.type === "teleVote" && a.voteQueue?.length && a.voteIdx < a.voteQueue.length) { let q = a.voteQueue[a.voteIdx], key = `${q.chain}:${q.entry}${q.bonus ? ":bonus" : ""}`; a.votes[key] ??= {}, a.votes[key][t] = !!r.yes, a.voter += 1; if (a.voter >= e.seats.length) { if (e.seats.every((_, si) => a.votes[key][si]))
         a.similar[key] = !0; a.voteIdx += 1, a.voter = 0; if (a.voteIdx >= a.voteQueue.length) { teleScore(e); return; } } _e(e, a.voter); return; } if (n.type === "teleDraw" && o) {
     let s = vw(r.strokes);
     if (!s.length)
@@ -20769,20 +20771,25 @@ function GenericBoard({ room, onMove, busy }) {
                             className: "text-[var(--brass)]",
                             children: "→"
                           }),
-                          entry.kind === "draw" && entry.strokes ? /* @__PURE__ */ _jsx(StrokesSvg, {
-                            strokes: entry.strokes,
-                            small: true
-                          }) : /* @__PURE__ */ _jsxs("span", {
-                            className: "rounded-xl bg-black/35 px-3 py-2 font-black",
+                          /* @__PURE__ */ _jsxs("span", {
+                            className: "flex flex-col items-center gap-1",
                             children: [
-                              "「",
-                              entry.text,
-                              "」"
+                              entry.kind === "draw" && entry.strokes ? /* @__PURE__ */ _jsx(StrokesSvg, {
+                                strokes: entry.strokes,
+                                small: true
+                              }) : /* @__PURE__ */ _jsxs("span", {
+                                className: "rounded-xl bg-black/35 px-3 py-2 font-black",
+                                children: [
+                                  "「",
+                                  entry.text,
+                                  "」"
+                                ]
+                              }),
+                              /* @__PURE__ */ _jsx("span", {
+                                className: "text-xs font-bold text-[var(--dim)]",
+                                children: entry.by
+                              })
                             ]
-                          }),
-                          /* @__PURE__ */ _jsx("span", {
-                            className: "text-xs font-bold text-[var(--dim)]",
-                            children: entry.by
                           })
                         ]
                       }, ei))
