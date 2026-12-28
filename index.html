@@ -9736,7 +9736,7 @@ function U(e, t, n = "move") { if (e.logSeq += 1, e.log.push({ id: e.logSeq, tex
 var P = (e, t) => e.seats[t]?.name ?? `玩家${t + 1}`, Ui = (e, t) => e.seats[t]?.difficulty ?? "normal";
 function _w(e) { return e === "easy" ? 2.2 : e === "normal" ? 0.9 : 0.25; }
 function Rt(e, t, n) { e.phase = "finished", e.winners = [...new Set(t)], e.winReason = n; let a = e.g; if (a)
-    a.banner = null; U(e, `遊戲結束！${e.winners.map((r) => P(e, r)).join("、")} 獲勝：${n}`, "win"); }
+    a.banner = null; U(e, e.winners.length ? `遊戲結束！${e.winners.map((r) => P(e, r)).join("、")} 獲勝：${n}` : `遊戲結束！無人獲勝：${n}`, "win"); }
 function Xd(e, t) { let n = e.g; n.banner = t; let a = e.seats.findIndex((r) => r.kind === "human"); e.acting = a >= 0 ? a : 0; }
 var ta = (e) => e.args ?? {};
 function J(e, t, n = {}, a = 0, r) { return { label: e, move: { type: t, args: n }, score: a, hint: r }; }
