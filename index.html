@@ -20701,6 +20701,7 @@ function GenericBoard({ room, onMove, busy }) {
               })
             ]
           }),
+          extra.kind === "citadels" && /* @__PURE__ */ _jsx(CitPanel, { extra, busy, onMove }),
           extra.kind === "pick" && /* @__PURE__ */ _jsx(PickPanel, {
             room,
             extra,
@@ -20792,7 +20793,6 @@ function GenericBoard({ room, onMove, busy }) {
                 busy,
                 onSubmit: (votes) => onMove({ type: "teleVoteAll", args: { votes } })
               }, `${room.version}-${room.acting ?? 0}`),
-              extra.kind === "citadels" && /* @__PURE__ */ _jsx(CitPanel, { extra, busy, onMove }),
               extra.revealChains && /* @__PURE__ */ _jsx("div", {
                 className: "mt-3 space-y-3",
                 children: extra.revealChains.map((chain, ci) => /* @__PURE__ */ _jsxs("div", {
