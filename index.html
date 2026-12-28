@@ -11008,7 +11008,7 @@ if (n.type === "citEndTurn" && a.phase === "build") {
 function mO(e, t) { let n = e.g, a = e.acting ?? 0, r = na(e); r.forEach((o, s) => { if (s === n.crown)
     o.badges.push("皇冠"); if (o.lines.push(`${n.gold[s]} 金幣 · 城市 ${n.cities[s].length}/7（${jw(n, s)} 分）`), n.cities[s].length)
     o.lines.push(n.cities[s].map((l) => { let p = Kt[l]; return `${p.name}(${Jd[p.color]}${p.cost})`; }).join("、")); if (o.handCount = n.hands[s].length, t.includes(s))
-    o.hand = n.hands[s].map((l) => { let p = Kt[l]; return `${p.name}・${Jd[p.color]}・${p.cost}金`; }), o.priv = n.chars[s] ? `你本輪的角色是【${n.chars[s]} ${ti[n.chars[s] - 1].name}】${n.chars2?.[s] ? `和【${n.chars2[s]} ${ti[n.chars2[s] - 1].name}】` : ""}。` : "你還沒挑角色。"; }); let i = { draft: `秘密挑選角色中（${P(e, a)} ${n.draftSteps?.[0]?.act === "discard" ? "棄一張角色" : "挑選"}${e.seats.length <= 3 ? "，每人兩個角色" : ""}）`, power: `${P(e, a)} 使用角色能力`, income: `${P(e, a)} 領取收入`, drawPick: `${P(e, a)} 選一張建築牌`, build: `${P(e, a)} 建造階段（還可蓋 ${n.buildsLeft} 棟）`, graveyard: `${P(e, a)} 的墓地：要付 1 金幣拿被拆的建築嗎？` }; return { prompt: `第 ${n.roundNum} 輪：${i[n.phase] ?? ""}`, myPrompt: t.includes(a) ? "選擇要做的事" : null, center: [n.killedChar ? `被暗殺：【${n.killedChar} ${ti[n.killedChar - 1].name}】` : "", n.robbedChar ? `被盜賊盯上：【${n.robbedChar} ${ti[n.robbedChar - 1].name}】` : "", n.firstToSeven >= 0 ? `${P(e, n.firstToSeven)} 已蓋滿 7 棟，本輪結束結算` : "先蓋滿 7 棟建築觸發結算"].filter(Boolean), players: r, options: t.includes(a) ? Iw(e, a).filter((o) => n.phase !== "draft" && !(n.phase === "build" && (o.type === "citBuild" || o.type === "citEndTurn"))) : [], extra: { kind: "citadels", phase: n.phase, canAct: t.includes(a), draftAct: n.draftSteps?.[0]?.act || "pick", pool: n.phase === "draft" ? [...n.draftPool].sort((x, y) => x - y) : [], myChars: t.length ? [n.chars[t[0]], n.chars2?.[t[0]]].filter(Boolean) : [], hand: t.length ? n.hands[t[0]] : [], gold: t.length ? n.gold[t[0]] : 0, buildsLeft: n.buildsLeft, cities: n.cities, buildings: Kt, names: e.seats.map((_, i) => P(e, i)) } }; }
+    o.hand = n.hands[s].map((l) => { let p = Kt[l]; return `${p.name}・${Jd[p.color]}・${p.cost}金`; }), o.priv = n.chars[s] ? `你本輪的角色是【${n.chars[s]} ${ti[n.chars[s] - 1].name}】${n.chars2?.[s] ? `和【${n.chars2[s]} ${ti[n.chars2[s] - 1].name}】` : ""}。` : "你還沒挑角色。"; }); let i = { draft: `秘密挑選角色中（${P(e, a)} ${n.draftSteps?.[0]?.act === "discard" ? "棄一張角色" : "挑選"}${e.seats.length <= 3 ? "，每人兩個角色" : ""}）`, power: `${P(e, a)} 使用角色能力`, income: `${P(e, a)} 領取收入`, drawPick: `${P(e, a)} 選一張建築牌`, build: `${P(e, a)} 建造階段（還可蓋 ${n.buildsLeft} 棟）`, graveyard: `${P(e, a)} 的墓地：要付 1 金幣拿被拆的建築嗎？` }; return { prompt: `第 ${n.roundNum} 輪：${i[n.phase] ?? ""}`, myPrompt: t.includes(a) ? "選擇要做的事" : null, center: [n.killedChar ? `被暗殺：【${n.killedChar} ${ti[n.killedChar - 1].name}】` : "", n.robbedChar ? `被盜賊盯上：【${n.robbedChar} ${ti[n.robbedChar - 1].name}】` : "", n.firstToSeven >= 0 ? `${P(e, n.firstToSeven)} 已蓋滿 7 棟，本輪結束結算` : "先蓋滿 7 棟建築觸發結算"].filter(Boolean), players: r, options: t.includes(a) ? Iw(e, a).filter((o) => n.phase !== "draft" && !(n.phase === "build" && (o.type === "citBuild" || o.type === "citEndTurn"))) : [], extra: { kind: "citadels", phase: n.phase, canAct: t.includes(a), draftAct: n.draftSteps?.[0]?.act || "pick", pool: n.phase === "draft" ? [...n.draftPool].sort((x, y) => x - y) : [], myChars: t.length ? [n.chars[t[0]], n.chars2?.[t[0]]].filter(Boolean) : [], hand: t.length ? n.hands[t[0]] : [], gold: t.length ? n.gold[t[0]] : 0, buildsLeft: n.buildsLeft, cities: n.cities, buildings: Kt, players: e.seats.map((_, i) => ({ city: n.cities[i], buildings: Kt })), names: e.seats.map((_, i) => P(e, i)) } }; }
 function fO(e) { let t = Je(hr.map((n) => n.word)); e.g = { banner: null, scores: e.seats.map(() => 0), roundIdx: 0, totalRounds: e.seats.length * 2, drawer: e.turn, word: t[0], words: t, phase: "draw", strokes: [], guesses: {}, guessQueue: [], lastReveal: "" }, _e(e, e.turn), U(e, "妙筆神猜開始！畫家畫出題目，其他人猜，猜中得分。", "info"); }
 function gO(e) { let t = e.g; if (t.roundIdx += 1, t.roundIdx >= t.totalRounds) {
     let n = Math.max(...t.scores), a = t.scores.map((r, i) => r === n ? i : -1).filter((r) => r >= 0);
@@ -19795,7 +19795,7 @@ function RailSeat({ room, seat, player, extraPlayer, targetable, onTarget, burnC
   const hero = extraPlayer?.hero;
   const char = extraPlayer?.char;
   const isMessage = extraPlayer?.charState !== undefined;
-  const [showChar, setShowChar] = useState(false);
+  const [showChar, setShowChar] = useState(false); const [showCity, setShowCity] = useState(false);
   const closeChar = () => setShowChar(false);
   useEffect(() => {
     if (!showChar)
@@ -20010,6 +20010,13 @@ function RailSeat({ room, seat, player, extraPlayer, targetable, onTarget, burnC
               }, c.id);
             })
           }),
+          extraPlayer?.city?.length > 0 && /* @__PURE__ */ _jsx("button", {
+            type: "button",
+            onClick: (e) => { e.stopPropagation(); setShowCity(true); },
+            className: "mt-1 flex w-full flex-wrap gap-1 text-left",
+            "aria-label": `查看${room.seats[seat]?.name}的建築`,
+            children: extraPlayer.city.map((bi, ci) => { let b = extraPlayer.buildings[bi]; return b ? /* @__PURE__ */ _jsxs("span", { className: "rounded px-1.5 py-px text-[10px] font-black text-white", style: { background: CIT_COLORS[b.color] }, children: [b.name, " ", b.cost] }, ci) : null; })
+          }),
           player.handCount > 0 && !extraPlayer && /* @__PURE__ */ _jsxs("span", {
             className: "block font-bold",
             children: [
@@ -20019,6 +20026,15 @@ function RailSeat({ room, seat, player, extraPlayer, targetable, onTarget, burnC
             ]
           })
         ]
+      }),
+      showCity && extraPlayer?.city && /* @__PURE__ */ _jsx("div", {
+        className: "fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-3",
+        role: "dialog", "aria-modal": true, "aria-label": `${room.seats[seat]?.name}的建築`,
+        onClick: () => setShowCity(false),
+        children: /* @__PURE__ */ _jsxs("div", { className: "pop-in max-h-[88dvh] w-[min(28rem,94vw)] overflow-y-auto rounded-2xl bg-[#241a12] p-3", onClick: (e) => e.stopPropagation(), children: [
+          /* @__PURE__ */ _jsxs("p", { className: "mb-2 flex items-center justify-between text-sm font-black text-[#fff6dd]", children: [/* @__PURE__ */ _jsxs("span", { children: [room.seats[seat]?.name, " 的建築（", extraPlayer.city.length, "/7）"] }), /* @__PURE__ */ _jsx("button", { type: "button", onClick: () => setShowCity(false), className: "btn-outline rounded-full px-3 py-0.5 text-xs font-black", children: "關閉" })] }),
+          /* @__PURE__ */ _jsx("div", { className: "flex flex-wrap gap-2", children: extraPlayer.city.map((bi, ci) => extraPlayer.buildings[bi] ? /* @__PURE__ */ _jsx(CitBuildCard, { b: extraPlayer.buildings[bi], idx: ci }, ci) : null) })
+        ] })
       }),
       isMessage && char && showChar && /* @__PURE__ */ _jsx("div", {
         className: "fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-3",
@@ -20184,14 +20200,6 @@ function CitPanel({ extra, busy, onMove }) { let buildings = extra.buildings || 
   extra.phase === "draft" && extra.canAct && /* @__PURE__ */ _jsxs("div", { children: [/* @__PURE__ */ _jsx("p", { className: "mb-1 text-sm font-black", children: (extra.draftAct === "discard" ? "棄掉一張角色（不讓對手拿到）" : "挑選你的角色") + "，點兩下確認" }), /* @__PURE__ */ _jsx("div", { className: "flex gap-2 overflow-x-auto pb-1", children: extra.pool.map((id) => /* @__PURE__ */ _jsx("span", { style: selChar === id ? { outline: "3px solid #f0d47c", borderRadius: 16 } : {}, children: /* @__PURE__ */ _jsx(CitCharCard, { id, onClick: busy ? null : () => { if (selChar === id) { setSelChar(null); onMove({ type: "citPick", args: { char: id } }); } else setSelChar(id); } }) }, id)) })] }),
   extra.hand?.length > 0 && /* @__PURE__ */ _jsxs("div", { children: [/* @__PURE__ */ _jsxs("p", { className: "mb-1 text-sm font-black", children: ["你的建築手牌（金幣 ", extra.gold, extra.phase === "build" && extra.canAct ? `，還可蓋 ${extra.buildsLeft} 棟，點卡建造` : "", "）"] }), /* @__PURE__ */ _jsx("div", { className: "flex gap-2 overflow-x-auto pb-1", children: extra.hand.map((bi, idx) => { let b = buildings[bi]; if (!b) return null; let can = extra.phase === "build" && extra.canAct && !busy && b.cost <= extra.gold && extra.buildsLeft > 0; return /* @__PURE__ */ _jsx("span", { style: selBuild === idx ? { outline: "3px solid #f0d47c", borderRadius: 16 } : {}, children: /* @__PURE__ */ _jsx(CitBuildCard, { b, idx, dim: extra.phase === "build" && !can, onClick: () => { if (selBuild === idx && can) { setSelBuild(null); onMove({ type: "citBuild", args: { idx } }); } else setSelBuild(idx); } }) }, idx); }) })] }),
   selB && /* @__PURE__ */ _jsxs("p", { className: "rounded-xl bg-black/35 px-3 py-2 text-sm font-bold", children: ["【", selB.name, "】", CIT_COLOR_NAMES[selB.color], "・費用 ", selB.cost, "・", selB.points ?? selB.cost, " 分", selB.effect ? `・特殊效果：${selB.effect}` : "", extra.phase === "build" && extra.canAct ? "（再點一下建造）" : ""] }),
-  extra.cities?.map((city, si) => /* @__PURE__ */ _jsxs("div", { children: [
-    /* @__PURE__ */ _jsxs("button", { type: "button", onClick: () => setOpenCity(openCity === si ? null : si), className: "flex w-full flex-wrap items-center gap-1.5 rounded-xl bg-black/25 px-3 py-2 text-left", children: [
-      /* @__PURE__ */ _jsxs("span", { className: "text-sm font-black", children: [extra.names[si], "（", city.length, "/7）"] }),
-      city.map((bi, idx) => { let b = buildings[bi]; return b ? /* @__PURE__ */ _jsxs("span", { className: "rounded-md px-1.5 py-0.5 text-[11px] font-black text-white", style: { background: CIT_COLORS[b.color] }, children: [b.name, " ", b.cost] }, idx) : null; }),
-      /* @__PURE__ */ _jsx("span", { className: "ml-auto text-xs font-bold text-[var(--dim)]", children: openCity === si ? "收起" : "點開看建築" })
-    ] }),
-    openCity === si && city.length > 0 && /* @__PURE__ */ _jsx("div", { className: "mt-2 flex gap-2 overflow-x-auto pb-1", children: city.map((bi, idx) => buildings[bi] ? /* @__PURE__ */ _jsx(CitBuildCard, { b: buildings[bi], idx }, idx) : null) })
-  ] }, si))
 ] }); }
 function GenericBoard({ room, onMove, busy }) {
   const view = room.generic;
